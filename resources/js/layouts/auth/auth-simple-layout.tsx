@@ -41,7 +41,7 @@ export default function AuthSimpleLayout({
                 </div>
 
                 <p className="text-center text-xs text-muted-foreground">
-                    One platform. Every business.
+                    Satu platform. Setiap bisnis.
                 </p>
             </div>
         </div>

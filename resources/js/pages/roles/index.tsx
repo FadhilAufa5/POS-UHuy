@@ -51,11 +51,11 @@ export default function RolesIndex({
 }: Props) {
     return (
         <>
-            <Head title="Roles & Access" />
+            <Head title="Peran & Akses" />
             <div className="flex flex-1 flex-col gap-6 px-4 py-6 md:px-6">
                 <PageHeader
-                    title="Roles & Access"
-                    description={`Role-based permissions enforced on the backend for ${businessName}.`}
+                    title="Peran & Akses"
+                    description={`Hak akses berbasis peran yang ditegakkan di backend untuk ${businessName}.`}
                 />
 
                 <section className="grid grid-cols-1 divide-y divide-border rounded-lg border border-border bg-card sm:grid-cols-2 sm:divide-x lg:grid-cols-4 lg:divide-y-0">
@@ -78,7 +78,7 @@ export default function RolesIndex({
                                         />
                                         {isMine && (
                                             <span className="text-[11px] font-medium text-muted-foreground">
-                                                Your role
+                                                Peran Anda
                                             </span>
                                         )}
                                     </div>
@@ -87,15 +87,8 @@ export default function RolesIndex({
                                     </p>
                                 </div>
                                 <div className="flex items-center justify-between border-t border-border/70 pt-3 text-xs text-muted-foreground tabular-nums">
-                                    <span>
-                                        {role.membersCount}{' '}
-                                        {role.membersCount === 1
-                                            ? 'member'
-                                            : 'members'}
-                                    </span>
-                                    <span>
-                                        {role.permissionsCount} permissions
-                                    </span>
+                                    <span>{role.membersCount} anggota</span>
+                                    <span>{role.permissionsCount} izin</span>
                                 </div>
                             </div>
                         );
@@ -105,20 +98,18 @@ export default function RolesIndex({
                 <section className="overflow-hidden rounded-lg border border-border bg-card">
                     <div className="border-b border-border px-5 py-4">
                         <h2 className="text-sm font-semibold text-foreground">
-                            Permission matrix
+                            Matriks hak akses
                         </h2>
                         <p className="text-xs text-muted-foreground">
-                            All permissions are checked via Laravel Gates and
-                            Policies on every request. Planned permissions are
-                            pre-configured for upcoming POS modules.
+                            Seluruh izin diverifikasi melalui Laravel Gates dan
+                            Policies pada setiap permintaan. Izin bertanda
+                            Direncanakan disiapkan untuk modul mendatang.
                         </p>
                     </div>
                     <Table>
                         <TableHeader>
                             <TableRow className="hover:bg-transparent">
-                                <TableHead className="min-w-60">
-                                    Permission
-                                </TableHead>
+                                <TableHead className="min-w-60">Izin</TableHead>
                                 {roles.map((role) => (
                                     <TableHead
                                         key={role.value}
@@ -152,7 +143,7 @@ export default function RolesIndex({
                                                             variant="secondary"
                                                             className="px-1.5 py-0 text-[10px]"
                                                         >
-                                                            Planned
+                                                            Direncanakan
                                                         </Badge>
                                                     )}
                                                 </div>
@@ -174,14 +165,14 @@ export default function RolesIndex({
                                                         {allowed ? (
                                                             <span
                                                                 className="inline-flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground"
-                                                                aria-label={`${role.label} allowed`}
+                                                                aria-label={`${role.label} diizinkan`}
                                                             >
                                                                 <Check className="size-3.5" />
                                                             </span>
                                                         ) : (
                                                             <span
                                                                 className="inline-flex size-6 items-center justify-center text-muted-foreground/50"
-                                                                aria-label={`${role.label} denied`}
+                                                                aria-label={`${role.label} ditolak`}
                                                             >
                                                                 <Minus className="size-3.5" />
                                                             </span>
@@ -204,6 +195,6 @@ export default function RolesIndex({
 RolesIndex.layout = {
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
-        { title: 'Roles & Access', href: rolesIndex.url() },
+        { title: 'Peran & Akses', href: rolesIndex.url() },
     ],
 };

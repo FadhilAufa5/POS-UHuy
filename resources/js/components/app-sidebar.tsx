@@ -3,6 +3,7 @@ import {
     Bell,
     Building2,
     Calculator,
+    ClipboardList,
     LayoutGrid,
     Package,
     Receipt,
@@ -14,6 +15,7 @@ import {
     Users,
     Warehouse,
 } from 'lucide-react';
+import { index as auditLogsIndex } from '@/actions/App/Http/Controllers/AuditLogController';
 import { index as categoriesIndex } from '@/actions/App/Http/Controllers/CategoryController';
 import { index as customersIndex } from '@/actions/App/Http/Controllers/CustomerController';
 import { index as inventoryIndex } from '@/actions/App/Http/Controllers/InventoryController';
@@ -60,11 +62,9 @@ function NavSection({ label, items }: { label: string; items: NavItem[] }) {
             </SidebarGroupLabel>
             <SidebarMenu>
                 {items.map((item) => {
-                    const active =
-                        item.title === 'Dashboard' ||
-                        item.title === 'Point of Sale'
-                            ? isCurrentUrl(item.href)
-                            : isCurrentOrParentUrl(item.href);
+                    const active = item.exact
+                        ? isCurrentUrl(item.href)
+                        : isCurrentOrParentUrl(item.href);
 
                     return (
                         <SidebarMenuItem key={item.title}>
@@ -97,6 +97,7 @@ export function AppSidebar() {
                   title: 'Dashboard',
                   href: dashboard(),
                   icon: LayoutGrid,
+                  exact: true,
               },
           ]
         : [];
@@ -104,21 +105,22 @@ export function AppSidebar() {
     const posItems: NavItem[] = [];
     if (hasBusiness && hasPermission(permissions, 'pos.operate')) {
         posItems.push({
-            title: 'Point of Sale',
+            title: 'Kasir (POS)',
             href: posIndex.url(),
             icon: Calculator,
+            exact: true,
         });
     }
     if (hasBusiness && hasPermission(permissions, 'sales.view')) {
         posItems.push({
-            title: 'Sales',
+            title: 'Penjualan',
             href: salesIndex.url(),
             icon: Receipt,
         });
     }
     if (hasBusiness && hasPermission(permissions, 'customers.view')) {
         posItems.push({
-            title: 'Customers',
+            title: 'Pelanggan',
             href: customersIndex.url(),
             icon: UserRound,
         });
@@ -128,12 +130,12 @@ export function AppSidebar() {
     if (hasBusiness && hasPermission(permissions, 'products.view')) {
         catalogItems.push(
             {
-                title: 'Products',
+                title: 'Produk',
                 href: productsIndex.url(),
                 icon: Package,
             },
             {
-                title: 'Categories',
+                title: 'Kategori',
                 href: categoriesIndex.url(),
                 icon: Tags,
             },
@@ -141,7 +143,7 @@ export function AppSidebar() {
     }
     if (hasBusiness && hasPermission(permissions, 'inventory.view')) {
         catalogItems.push({
-            title: 'Inventory',
+            title: 'Inventori',
             href: inventoryIndex.url(),
             icon: Warehouse,
         });
@@ -150,42 +152,49 @@ export function AppSidebar() {
     const workspaceItems: NavItem[] = [];
     if (hasBusiness && hasPermission(permissions, 'outlets.view')) {
         workspaceItems.push({
-            title: 'Outlets',
+            title: 'Outlet',
             href: outletsIndex.url(),
             icon: Store,
         });
     }
     if (hasBusiness && hasPermission(permissions, 'team.view')) {
         workspaceItems.push({
-            title: 'Team',
+            title: 'Tim',
             href: teamIndex.url(),
             icon: Users,
         });
     }
     if (hasBusiness && hasPermission(permissions, 'roles.view')) {
         workspaceItems.push({
-            title: 'Roles & Access',
+            title: 'Peran & Akses',
             href: rolesIndex.url(),
             icon: ShieldCheck,
+        });
+    }
+    if (hasBusiness && hasPermission(permissions, 'audit.view')) {
+        workspaceItems.push({
+            title: 'Log Audit',
+            href: auditLogsIndex.url(),
+            icon: ClipboardList,
         });
     }
 
     const settingsItems: NavItem[] = [];
     if (hasBusiness && hasPermission(permissions, 'business.view')) {
         settingsItems.push({
-            title: 'Business Profile',
+            title: 'Profil Bisnis',
             href: editBusiness(),
             icon: Building2,
         });
     }
     settingsItems.push(
         {
-            title: 'Notifications',
+            title: 'Notifikasi',
             href: notificationsIndex.url(),
             icon: Bell,
         },
         {
-            title: 'Account Settings',
+            title: 'Pengaturan Akun',
             href: editProfile(),
             icon: Settings,
         },
@@ -217,11 +226,11 @@ export function AppSidebar() {
             <SidebarSeparator className="mx-2" />
 
             <SidebarContent className="gap-1 pt-2">
-                <NavSection label="Overview" items={overviewItems} />
-                <NavSection label="POS & Sales" items={posItems} />
-                <NavSection label="Catalog & Stock" items={catalogItems} />
-                <NavSection label="Workspace" items={workspaceItems} />
-                <NavSection label="Manage" items={settingsItems} />
+                <NavSection label="Ringkasan" items={overviewItems} />
+                <NavSection label="POS & Penjualan" items={posItems} />
+                <NavSection label="Katalog & Stok" items={catalogItems} />
+                <NavSection label="Ruang Kerja" items={workspaceItems} />
+                <NavSection label="Kelola" items={settingsItems} />
             </SidebarContent>
 
             <SidebarFooter className="border-t border-sidebar-border/80 pt-2">

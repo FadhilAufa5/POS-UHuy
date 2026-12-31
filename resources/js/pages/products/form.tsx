@@ -186,16 +186,16 @@ export default function ProductForm({
 
     return (
         <>
-            <Head title={isEdit ? `Edit ${product.name}` : 'Add product'} />
+            <Head title={isEdit ? `Ubah ${product.name}` : 'Tambah produk'} />
             <div className="flex flex-1 flex-col gap-6 px-4 py-6 md:px-6">
                 <PageHeader
-                    title={isEdit ? `Edit ${product.name}` : 'Add product'}
-                    description="Configure product details, pricing, stock rules, and optional variants."
+                    title={isEdit ? `Ubah ${product.name}` : 'Tambah produk'}
+                    description="Atur informasi produk, harga, aturan stok, dan varian opsional."
                     actions={
                         <Button variant="outline" size="sm" asChild>
                             <Link href={productsIndex.url()}>
                                 <ArrowLeft className="size-3.5" />
-                                Back to products
+                                Kembali ke produk
                             </Link>
                         </Button>
                     }
@@ -208,18 +208,18 @@ export default function ProductForm({
                     <div className="space-y-6 lg:col-span-8">
                         <section className="space-y-4 rounded-lg border border-border bg-card p-5">
                             <h2 className="text-sm font-semibold text-foreground">
-                                Basic information
+                                Informasi dasar
                             </h2>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="prod-name">Product name</Label>
+                                <Label htmlFor="prod-name">Nama produk</Label>
                                 <Input
                                     id="prod-name"
                                     value={form.data.name}
                                     onChange={(event) =>
                                         form.setData('name', event.target.value)
                                     }
-                                    placeholder="e.g. Cold Brew Bottle 250ml"
+                                    placeholder="cth. Cold Brew Botol 250ml"
                                     required
                                 />
                                 <InputError message={form.errors.name} />
@@ -247,7 +247,7 @@ export default function ProductForm({
                                     <Label htmlFor="prod-barcode">
                                         Barcode{' '}
                                         <span className="text-muted-foreground">
-                                            (optional)
+                                            (opsional)
                                         </span>
                                     </Label>
                                     <Input
@@ -265,7 +265,7 @@ export default function ProductForm({
                                     <InputError message={form.errors.barcode} />
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label htmlFor="prod-unit">Unit</Label>
+                                    <Label htmlFor="prod-unit">Satuan</Label>
                                     <Select
                                         value={form.data.unit}
                                         onValueChange={(value) =>
@@ -295,9 +295,9 @@ export default function ProductForm({
 
                             <div className="grid gap-2">
                                 <Label htmlFor="prod-desc">
-                                    Description{' '}
+                                    Deskripsi{' '}
                                     <span className="text-muted-foreground">
-                                        (optional)
+                                        (opsional)
                                     </span>
                                 </Label>
                                 <Textarea
@@ -310,7 +310,7 @@ export default function ProductForm({
                                         )
                                     }
                                     rows={3}
-                                    placeholder="Short details shown to staff..."
+                                    placeholder="Keterangan singkat untuk staf..."
                                 />
                                 <InputError message={form.errors.description} />
                             </div>
@@ -319,13 +319,13 @@ export default function ProductForm({
                         <section className="space-y-4 rounded-lg border border-border bg-card p-5">
                             <div className="flex items-center justify-between gap-2">
                                 <h2 className="text-sm font-semibold text-foreground">
-                                    Pricing ({currency})
+                                    Harga ({currency})
                                 </h2>
                             </div>
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <div className="grid gap-2">
                                     <Label htmlFor="prod-cost">
-                                        Cost price
+                                        Harga modal
                                     </Label>
                                     <Input
                                         id="prod-cost"
@@ -348,7 +348,7 @@ export default function ProductForm({
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="prod-price">
-                                        Selling price
+                                        Harga jual
                                     </Label>
                                     <Input
                                         id="prod-price"
@@ -396,7 +396,7 @@ export default function ProductForm({
                                         htmlFor="prod-has-variants"
                                         className="cursor-pointer font-semibold"
                                     >
-                                        This product has variants
+                                        Produk ini memiliki varian
                                     </Label>
                                 </div>
                                 {form.data.has_variants && (
@@ -407,7 +407,7 @@ export default function ProductForm({
                                         onClick={addVariant}
                                     >
                                         <Plus className="size-3.5" />
-                                        Add variant
+                                        Tambah varian
                                     </Button>
                                 )}
                             </div>
@@ -425,7 +425,7 @@ export default function ProductForm({
                                             >
                                                 <div className="flex items-center justify-between gap-2">
                                                     <span className="text-xs font-medium text-muted-foreground">
-                                                        Variant #{index + 1}
+                                                        Varian #{index + 1}
                                                     </span>
                                                     <Button
                                                         type="button"
@@ -442,7 +442,7 @@ export default function ProductForm({
                                                 <div className="grid gap-3 sm:grid-cols-3">
                                                     <div className="grid gap-1.5">
                                                         <Label className="text-xs">
-                                                            Name
+                                                            Nama
                                                         </Label>
                                                         <Input
                                                             value={variant.name}
@@ -454,7 +454,7 @@ export default function ProductForm({
                                                                         .value,
                                                                 )
                                                             }
-                                                            placeholder="e.g. 500g Bag"
+                                                            placeholder="cth. Kemasan 500g"
                                                             required
                                                         />
                                                         <InputError
@@ -512,7 +512,7 @@ export default function ProductForm({
                                                 <div className="grid gap-3 sm:grid-cols-3">
                                                     <div className="grid gap-1.5">
                                                         <Label className="text-xs">
-                                                            Cost price
+                                                            Harga modal
                                                         </Label>
                                                         <Input
                                                             type="number"
@@ -535,7 +535,7 @@ export default function ProductForm({
                                                     </div>
                                                     <div className="grid gap-1.5">
                                                         <Label className="text-xs">
-                                                            Selling price
+                                                            Harga jual
                                                         </Label>
                                                         <Input
                                                             type="number"
@@ -558,7 +558,7 @@ export default function ProductForm({
                                                     </div>
                                                     <div className="grid gap-1.5">
                                                         <Label className="text-xs">
-                                                            Min stock
+                                                            Stok minimum
                                                         </Label>
                                                         <Input
                                                             type="number"
@@ -592,7 +592,7 @@ export default function ProductForm({
                     <div className="space-y-6 lg:col-span-4">
                         <section className="space-y-4 rounded-lg border border-border bg-card p-5">
                             <h2 className="text-sm font-semibold text-foreground">
-                                Organization &amp; status
+                                Pengelompokan &amp; status
                             </h2>
 
                             <div className="grid gap-2">
@@ -617,14 +617,14 @@ export default function ProductForm({
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="active">
-                                            Active
+                                            Aktif
                                         </SelectItem>
                                         <SelectItem value="draft">
-                                            Draft
+                                            Draf
                                         </SelectItem>
                                         {isEdit && (
                                             <SelectItem value="archived">
-                                                Archived
+                                                Diarsipkan
                                             </SelectItem>
                                         )}
                                     </SelectContent>
@@ -633,7 +633,7 @@ export default function ProductForm({
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="prod-category">Category</Label>
+                                <Label htmlFor="prod-category">Kategori</Label>
                                 <Select
                                     value={form.data.category_id}
                                     onValueChange={(value) =>
@@ -644,11 +644,11 @@ export default function ProductForm({
                                         id="prod-category"
                                         className="w-full"
                                     >
-                                        <SelectValue placeholder="Uncategorized" />
+                                        <SelectValue placeholder="Tanpa kategori" />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="none">
-                                            Uncategorized
+                                            Tanpa kategori
                                         </SelectItem>
                                         {categories.map((category) => (
                                             <SelectItem
@@ -666,13 +666,13 @@ export default function ProductForm({
 
                         <section className="space-y-4 rounded-lg border border-border bg-card p-5">
                             <h2 className="text-sm font-semibold text-foreground">
-                                Product image
+                                Gambar produk
                             </h2>
                             {previewUrl ? (
                                 <div className="relative overflow-hidden rounded-lg border border-border bg-muted/30">
                                     <img
                                         src={previewUrl}
-                                        alt="Product preview"
+                                        alt="Pratinjau produk"
                                         className="aspect-square w-full object-cover"
                                     />
                                     <Button
@@ -681,7 +681,7 @@ export default function ProductForm({
                                         size="icon"
                                         className="absolute top-2 right-2 size-7"
                                         onClick={handleRemoveImage}
-                                        aria-label="Remove image"
+                                        aria-label="Hapus gambar"
                                     >
                                         <X className="size-3.5" />
                                     </Button>
@@ -696,7 +696,7 @@ export default function ProductForm({
                                 >
                                     <ImagePlus className="size-6" />
                                     <span className="text-xs font-medium">
-                                        Upload JPG, PNG, or WEBP (max 2 MB)
+                                        Unggah JPG, PNG, atau WEBP (maks. 2 MB)
                                     </span>
                                 </button>
                             )}
@@ -712,7 +712,7 @@ export default function ProductForm({
 
                         <section className="space-y-4 rounded-lg border border-border bg-card p-5">
                             <h2 className="text-sm font-semibold text-foreground">
-                                Inventory settings
+                                Pengaturan inventori
                             </h2>
 
                             <div className="flex items-center gap-2.5">
@@ -730,7 +730,7 @@ export default function ProductForm({
                                     htmlFor="prod-track-stock"
                                     className="cursor-pointer font-normal"
                                 >
-                                    Track stock per outlet
+                                    Lacak stok per outlet
                                 </Label>
                             </div>
 
@@ -738,7 +738,7 @@ export default function ProductForm({
                                 <>
                                     <div className="grid gap-2">
                                         <Label htmlFor="prod-min-stock">
-                                            Minimum stock threshold
+                                            Batas stok minimum
                                         </Label>
                                         <Input
                                             id="prod-min-stock"
@@ -763,9 +763,9 @@ export default function ProductForm({
                                         outlets.length > 0 && (
                                             <div className="space-y-3 border-t border-border pt-3">
                                                 <p className="text-xs text-muted-foreground">
-                                                    Optional opening stock
-                                                    (creates an auditable
-                                                    movement record).
+                                                    Stok awal opsional (otomatis
+                                                    mencatat riwayat pergerakan
+                                                    stok).
                                                 </p>
                                                 <div className="grid gap-2">
                                                     <Label htmlFor="prod-init-outlet">
@@ -818,7 +818,7 @@ export default function ProductForm({
                                                 </div>
                                                 <div className="grid gap-2">
                                                     <Label htmlFor="prod-init-stock">
-                                                        Opening quantity
+                                                        Jumlah awal
                                                     </Label>
                                                     <Input
                                                         id="prod-init-stock"
@@ -846,7 +846,7 @@ export default function ProductForm({
 
                         <div className="flex items-center justify-end gap-2">
                             <Button variant="outline" asChild>
-                                <Link href={productsIndex.url()}>Cancel</Link>
+                                <Link href={productsIndex.url()}>Batal</Link>
                             </Button>
                             <Button
                                 type="submit"
@@ -854,7 +854,7 @@ export default function ProductForm({
                                 data-test="save-product-button"
                             >
                                 {form.processing && <Spinner />}
-                                {isEdit ? 'Save changes' : 'Create product'}
+                                {isEdit ? 'Simpan perubahan' : 'Buat produk'}
                             </Button>
                         </div>
                     </div>
@@ -867,7 +867,7 @@ export default function ProductForm({
 ProductForm.layout = {
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
-        { title: 'Products', href: productsIndex.url() },
-        { title: 'Details', href: '#' },
+        { title: 'Produk', href: productsIndex.url() },
+        { title: 'Detail', href: '#' },
     ],
 };

@@ -11,7 +11,9 @@ use App\Models\InventoryStock;
 use App\Models\Outlet;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Services\AuditLogger;
 use App\Services\InventoryService;
+use App\Services\SubscriptionService;
 use App\Support\MoneyMath;
 use App\Support\TenantContext;
 use Illuminate\Http\RedirectResponse;
@@ -21,6 +23,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use Throwable;
 
 class ProductController extends Controller
 {
@@ -129,83 +132,107 @@ class ProductController extends Controller
         StoreProductRequest $request,
         TenantContext $tenant,
         InventoryService $inventory,
+        SubscriptionService $subscriptions,
+        AuditLogger $audit,
     ): RedirectResponse {
         $validated = $request->validated();
         $business = $tenant->businessOrFail();
+        $subscriptions->assertWithinLimit($business, 'products', 'name');
         $user = $request->user();
 
         $imagePath = null;
         if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store("products/{$business->id}", 'public');
+            $stored = $request->file('image')->store("products/{$business->id}", 'public');
+            $imagePath = $stored !== false ? $stored : null;
         }
 
-        $product = DB::transaction(function () use ($validated, $imagePath, $user, $inventory): Product {
-            $hasVariants = (bool) ($validated['has_variants'] ?? false);
-            $trackStock = array_key_exists('track_stock', $validated) ? (bool) $validated['track_stock'] : true;
-            $minStock = (int) ($validated['min_stock'] ?? 5);
+        try {
+            $product = DB::transaction(function () use ($validated, $imagePath, $user, $inventory, $audit): Product {
+                $hasVariants = (bool) ($validated['has_variants'] ?? false);
+                $trackStock = array_key_exists('track_stock', $validated) ? (bool) $validated['track_stock'] : true;
+                $minStock = (int) ($validated['min_stock'] ?? 5);
 
-            $product = Product::create([
-                'category_id' => $validated['category_id'] ?? null,
-                'name' => trim((string) $validated['name']),
-                'sku' => (string) $validated['sku'],
-                'barcode' => $this->nullableTrim($validated['barcode'] ?? null),
-                'description' => $this->nullableTrim($validated['description'] ?? null),
-                'image_path' => $imagePath ?: null,
-                'cost_price' => MoneyMath::fromCents(MoneyMath::toCents($validated['cost_price'])),
-                'selling_price' => MoneyMath::fromCents(MoneyMath::toCents($validated['selling_price'])),
-                'unit' => trim((string) $validated['unit']),
-                'status' => (string) $validated['status'],
-                'track_stock' => $trackStock,
-                'has_variants' => $hasVariants,
-                'min_stock' => $minStock,
-            ]);
+                $product = Product::create([
+                    'category_id' => $validated['category_id'] ?? null,
+                    'name' => trim((string) $validated['name']),
+                    'sku' => (string) $validated['sku'],
+                    'barcode' => $this->nullableTrim($validated['barcode'] ?? null),
+                    'description' => $this->nullableTrim($validated['description'] ?? null),
+                    'image_path' => $imagePath ?: null,
+                    'cost_price' => MoneyMath::fromCents(MoneyMath::toCents($validated['cost_price'])),
+                    'selling_price' => MoneyMath::fromCents(MoneyMath::toCents($validated['selling_price'])),
+                    'unit' => trim((string) $validated['unit']),
+                    'status' => (string) $validated['status'],
+                    'track_stock' => $trackStock,
+                    'has_variants' => $hasVariants,
+                    'min_stock' => $minStock,
+                ]);
 
-            $targetOutlet = ! empty($validated['initial_outlet_id'])
-                ? Outlet::query()->find((int) $validated['initial_outlet_id'])
-                : Outlet::query()->orderByDesc('is_primary')->orderBy('id')->first();
+                $targetOutlet = ! empty($validated['initial_outlet_id'])
+                    ? Outlet::query()->find((int) $validated['initial_outlet_id'])
+                    : Outlet::query()->orderByDesc('is_primary')->orderBy('id')->first();
 
-            if ($hasVariants && ! empty($validated['variants']) && is_array($validated['variants'])) {
-                foreach ($validated['variants'] as $variantData) {
-                    $variant = ProductVariant::create([
-                        'product_id' => $product->id,
-                        'name' => trim((string) $variantData['name']),
-                        'sku' => (string) $variantData['sku'],
-                        'barcode' => $this->nullableTrim($variantData['barcode'] ?? null),
-                        'cost_price' => MoneyMath::fromCents(MoneyMath::toCents($variantData['cost_price'])),
-                        'selling_price' => MoneyMath::fromCents(MoneyMath::toCents($variantData['selling_price'])),
-                        'min_stock' => (int) ($variantData['min_stock'] ?? $minStock),
-                        'is_active' => array_key_exists('is_active', $variantData) ? (bool) $variantData['is_active'] : true,
-                    ]);
+                if ($hasVariants && ! empty($validated['variants']) && is_array($validated['variants'])) {
+                    foreach ($validated['variants'] as $variantData) {
+                        $variant = ProductVariant::create([
+                            'product_id' => $product->id,
+                            'name' => trim((string) $variantData['name']),
+                            'sku' => (string) $variantData['sku'],
+                            'barcode' => $this->nullableTrim($variantData['barcode'] ?? null),
+                            'cost_price' => MoneyMath::fromCents(MoneyMath::toCents($variantData['cost_price'])),
+                            'selling_price' => MoneyMath::fromCents(MoneyMath::toCents($variantData['selling_price'])),
+                            'min_stock' => (int) ($variantData['min_stock'] ?? $minStock),
+                            'is_active' => array_key_exists('is_active', $variantData) ? (bool) $variantData['is_active'] : true,
+                        ]);
 
-                    if ($trackStock && $targetOutlet !== null) {
-                        $inventory->ensureStockRow($targetOutlet, $product, $variant);
+                        if ($trackStock && $targetOutlet !== null) {
+                            $inventory->ensureStockRow($targetOutlet, $product, $variant);
+                        }
+                    }
+                } elseif ($trackStock && $targetOutlet !== null) {
+                    $initialStock = (int) ($validated['initial_stock'] ?? 0);
+                    $stock = $inventory->ensureStockRow($targetOutlet, $product, null);
+                    $stock->forceFill(['min_stock' => $minStock])->save();
+
+                    if ($initialStock > 0) {
+                        $inventory->stockIn(
+                            outlet: $targetOutlet,
+                            product: $product,
+                            variant: null,
+                            quantity: $initialStock,
+                            actor: $user,
+                            unitCost: $product->cost_price,
+                            reason: 'Stok awal saat pembuatan produk',
+                            type: StockMovementType::OpeningStock,
+                        );
                     }
                 }
-            } elseif ($trackStock && $targetOutlet !== null) {
-                $initialStock = (int) ($validated['initial_stock'] ?? 0);
-                $stock = $inventory->ensureStockRow($targetOutlet, $product, null);
-                $stock->forceFill(['min_stock' => $minStock])->save();
 
-                if ($initialStock > 0) {
-                    $inventory->stockIn(
-                        outlet: $targetOutlet,
-                        product: $product,
-                        variant: null,
-                        quantity: $initialStock,
-                        actor: $user,
-                        unitCost: $product->cost_price,
-                        reason: 'Opening stock on product creation',
-                        type: StockMovementType::OpeningStock,
-                    );
-                }
+                $audit->log(
+                    action: 'product.created',
+                    description: "Membuat produk {$product->name} ({$product->sku}).",
+                    entity: $product,
+                    newValues: [
+                        'name' => $product->name,
+                        'sku' => $product->sku,
+                        'selling_price' => $product->selling_price,
+                        'status' => $product->status->value,
+                    ],
+                );
+
+                return $product;
+            });
+        } catch (Throwable $exception) {
+            if ($imagePath !== null) {
+                Storage::disk('public')->delete($imagePath);
             }
 
-            return $product;
-        });
+            throw $exception;
+        }
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => "Product {$product->name} created.",
+            'message' => "Produk {$product->name} berhasil dibuat.",
         ]);
 
         return to_route('products.index');
@@ -260,97 +287,132 @@ class ProductController extends Controller
         Product $product,
         TenantContext $tenant,
         InventoryService $inventory,
+        AuditLogger $audit,
     ): RedirectResponse {
         $validated = $request->validated();
         $business = $tenant->businessOrFail();
 
         $oldImagePath = $product->image_path;
         $newImagePath = $oldImagePath;
+        $uploadedNewPath = null;
+        $oldValues = [
+            'name' => $product->name,
+            'sku' => $product->sku,
+            'cost_price' => $product->cost_price,
+            'selling_price' => $product->selling_price,
+            'status' => $product->status->value,
+        ];
 
         if ($request->boolean('remove_image')) {
             $newImagePath = null;
         }
 
         if ($request->hasFile('image')) {
-            $newImagePath = $request->file('image')->store("products/{$business->id}", 'public');
+            $stored = $request->file('image')->store("products/{$business->id}", 'public');
+            if ($stored !== false) {
+                $uploadedNewPath = $stored;
+                $newImagePath = $stored;
+            }
         }
 
-        DB::transaction(function () use ($validated, $product, $newImagePath, $inventory): void {
-            $hasVariants = (bool) ($validated['has_variants'] ?? false);
-            $status = ProductStatus::from((string) $validated['status']);
-            $trackStock = array_key_exists('track_stock', $validated) ? (bool) $validated['track_stock'] : $product->track_stock;
-            $minStock = (int) ($validated['min_stock'] ?? $product->min_stock);
+        try {
+            DB::transaction(function () use ($validated, $product, $newImagePath, $inventory, $audit, $oldValues): void {
+                $hasVariants = (bool) ($validated['has_variants'] ?? false);
+                $status = ProductStatus::from((string) $validated['status']);
+                $trackStock = array_key_exists('track_stock', $validated) ? (bool) $validated['track_stock'] : $product->track_stock;
+                $minStock = (int) ($validated['min_stock'] ?? $product->min_stock);
 
-            $product->update([
-                'category_id' => $validated['category_id'] ?? null,
-                'name' => trim((string) $validated['name']),
-                'sku' => (string) $validated['sku'],
-                'barcode' => $this->nullableTrim($validated['barcode'] ?? null),
-                'description' => $this->nullableTrim($validated['description'] ?? null),
-                'image_path' => $newImagePath,
-                'cost_price' => MoneyMath::fromCents(MoneyMath::toCents($validated['cost_price'])),
-                'selling_price' => MoneyMath::fromCents(MoneyMath::toCents($validated['selling_price'])),
-                'unit' => trim((string) $validated['unit']),
-                'status' => $status,
-                'archived_at' => $status === ProductStatus::Archived ? ($product->archived_at ?? now()) : null,
-                'track_stock' => $trackStock,
-                'has_variants' => $hasVariants,
-                'min_stock' => $minStock,
-            ]);
+                $product->update([
+                    'category_id' => $validated['category_id'] ?? null,
+                    'name' => trim((string) $validated['name']),
+                    'sku' => (string) $validated['sku'],
+                    'barcode' => $this->nullableTrim($validated['barcode'] ?? null),
+                    'description' => $this->nullableTrim($validated['description'] ?? null),
+                    'image_path' => $newImagePath,
+                    'cost_price' => MoneyMath::fromCents(MoneyMath::toCents($validated['cost_price'])),
+                    'selling_price' => MoneyMath::fromCents(MoneyMath::toCents($validated['selling_price'])),
+                    'unit' => trim((string) $validated['unit']),
+                    'status' => $status,
+                    'archived_at' => $status === ProductStatus::Archived ? ($product->archived_at ?? now()) : null,
+                    'track_stock' => $trackStock,
+                    'has_variants' => $hasVariants,
+                    'min_stock' => $minStock,
+                ]);
 
-            if ($hasVariants && ! empty($validated['variants']) && is_array($validated['variants'])) {
-                $keptIds = [];
-                $primaryOutlet = Outlet::query()->orderByDesc('is_primary')->orderBy('id')->first();
+                if ($hasVariants && ! empty($validated['variants']) && is_array($validated['variants'])) {
+                    $keptIds = [];
+                    $primaryOutlet = Outlet::query()->orderByDesc('is_primary')->orderBy('id')->first();
 
-                foreach ($validated['variants'] as $variantData) {
-                    $variantId = isset($variantData['id']) && $variantData['id'] !== '' ? (int) $variantData['id'] : null;
+                    foreach ($validated['variants'] as $variantData) {
+                        $variantId = isset($variantData['id']) && $variantData['id'] !== '' ? (int) $variantData['id'] : null;
 
-                    if ($variantId !== null) {
-                        $existing = $product->variants()->whereKey($variantId)->first();
-                        if ($existing !== null) {
-                            $existing->update([
-                                'name' => trim((string) $variantData['name']),
-                                'sku' => (string) $variantData['sku'],
-                                'barcode' => $this->nullableTrim($variantData['barcode'] ?? null),
-                                'cost_price' => MoneyMath::fromCents(MoneyMath::toCents($variantData['cost_price'])),
-                                'selling_price' => MoneyMath::fromCents(MoneyMath::toCents($variantData['selling_price'])),
-                                'min_stock' => (int) ($variantData['min_stock'] ?? $minStock),
-                                'is_active' => array_key_exists('is_active', $variantData) ? (bool) $variantData['is_active'] : true,
-                            ]);
-                            $keptIds[] = $existing->id;
+                        if ($variantId !== null) {
+                            $existing = $product->variants()->whereKey($variantId)->first();
+                            if ($existing !== null) {
+                                $existing->update([
+                                    'name' => trim((string) $variantData['name']),
+                                    'sku' => (string) $variantData['sku'],
+                                    'barcode' => $this->nullableTrim($variantData['barcode'] ?? null),
+                                    'cost_price' => MoneyMath::fromCents(MoneyMath::toCents($variantData['cost_price'])),
+                                    'selling_price' => MoneyMath::fromCents(MoneyMath::toCents($variantData['selling_price'])),
+                                    'min_stock' => (int) ($variantData['min_stock'] ?? $minStock),
+                                    'is_active' => array_key_exists('is_active', $variantData) ? (bool) $variantData['is_active'] : true,
+                                ]);
+                                $keptIds[] = $existing->id;
 
-                            continue;
+                                continue;
+                            }
+                        }
+
+                        $created = ProductVariant::create([
+                            'product_id' => $product->id,
+                            'name' => trim((string) $variantData['name']),
+                            'sku' => (string) $variantData['sku'],
+                            'barcode' => $this->nullableTrim($variantData['barcode'] ?? null),
+                            'cost_price' => MoneyMath::fromCents(MoneyMath::toCents($variantData['cost_price'])),
+                            'selling_price' => MoneyMath::fromCents(MoneyMath::toCents($variantData['selling_price'])),
+                            'min_stock' => (int) ($variantData['min_stock'] ?? $minStock),
+                            'is_active' => array_key_exists('is_active', $variantData) ? (bool) $variantData['is_active'] : true,
+                        ]);
+                        $keptIds[] = $created->id;
+
+                        if ($trackStock && $primaryOutlet !== null) {
+                            $inventory->ensureStockRow($primaryOutlet, $product, $created);
                         }
                     }
 
-                    $created = ProductVariant::create([
-                        'product_id' => $product->id,
-                        'name' => trim((string) $variantData['name']),
-                        'sku' => (string) $variantData['sku'],
-                        'barcode' => $this->nullableTrim($variantData['barcode'] ?? null),
-                        'cost_price' => MoneyMath::fromCents(MoneyMath::toCents($variantData['cost_price'])),
-                        'selling_price' => MoneyMath::fromCents(MoneyMath::toCents($variantData['selling_price'])),
-                        'min_stock' => (int) ($variantData['min_stock'] ?? $minStock),
-                        'is_active' => array_key_exists('is_active', $variantData) ? (bool) $variantData['is_active'] : true,
-                    ]);
-                    $keptIds[] = $created->id;
-
-                    if ($trackStock && $primaryOutlet !== null) {
-                        $inventory->ensureStockRow($primaryOutlet, $product, $created);
-                    }
+                    // Deactivate removed variants rather than deleting them so history remains intact.
+                    $product->variants()->whereNotIn('id', $keptIds)->update(['is_active' => false]);
                 }
 
-                // Deactivate removed variants rather than deleting them so history remains intact.
-                $product->variants()->whereNotIn('id', $keptIds)->update(['is_active' => false]);
+                if (! $hasVariants && $trackStock) {
+                    InventoryStock::query()
+                        ->where('product_id', $product->id)
+                        ->whereNull('product_variant_id')
+                        ->update(['min_stock' => $minStock]);
+                }
+
+                $audit->log(
+                    action: 'product.updated',
+                    description: "Memperbarui produk {$product->name} ({$product->sku}).",
+                    entity: $product,
+                    oldValues: $oldValues,
+                    newValues: [
+                        'name' => $product->name,
+                        'sku' => $product->sku,
+                        'cost_price' => $product->cost_price,
+                        'selling_price' => $product->selling_price,
+                        'status' => $product->status->value,
+                    ],
+                );
+            });
+        } catch (Throwable $exception) {
+            if ($uploadedNewPath !== null) {
+                Storage::disk('public')->delete($uploadedNewPath);
             }
 
-            if (! $hasVariants && $trackStock) {
-                InventoryStock::query()
-                    ->where('product_id', $product->id)
-                    ->whereNull('product_variant_id')
-                    ->update(['min_stock' => $minStock]);
-            }
-        });
+            throw $exception;
+        }
 
         if ($oldImagePath !== null && $oldImagePath !== $newImagePath) {
             Storage::disk('public')->delete($oldImagePath);
@@ -358,13 +420,13 @@ class ProductController extends Controller
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => "Product {$product->name} updated.",
+            'message' => "Produk {$product->name} berhasil diperbarui.",
         ]);
 
         return to_route('products.index');
     }
 
-    public function archive(Product $product): RedirectResponse
+    public function archive(Product $product, AuditLogger $audit): RedirectResponse
     {
         Gate::authorize('delete', $product);
 
@@ -373,15 +435,22 @@ class ProductController extends Controller
             'archived_at' => now(),
         ]);
 
+        $audit->log(
+            action: 'product.archived',
+            description: "Mengarsipkan produk {$product->name} ({$product->sku}).",
+            entity: $product,
+            newValues: ['status' => ProductStatus::Archived->value],
+        );
+
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => "Product {$product->name} archived.",
+            'message' => "Produk {$product->name} berhasil diarsipkan.",
         ]);
 
         return to_route('products.index');
     }
 
-    public function restore(Product $product): RedirectResponse
+    public function restore(Product $product, AuditLogger $audit): RedirectResponse
     {
         Gate::authorize('update', $product);
 
@@ -390,9 +459,16 @@ class ProductController extends Controller
             'archived_at' => null,
         ]);
 
+        $audit->log(
+            action: 'product.restored',
+            description: "Memulihkan produk {$product->name} ({$product->sku}).",
+            entity: $product,
+            newValues: ['status' => ProductStatus::Active->value],
+        );
+
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => "Product {$product->name} restored.",
+            'message' => "Produk {$product->name} berhasil dipulihkan.",
         ]);
 
         return to_route('products.index');

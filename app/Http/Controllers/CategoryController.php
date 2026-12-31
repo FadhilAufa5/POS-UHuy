@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Catalog\StoreCategoryRequest;
 use App\Http\Requests\Catalog\UpdateCategoryRequest;
 use App\Models\Category;
+use App\Services\AuditLogger;
 use App\Support\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -49,13 +51,13 @@ class CategoryController extends Controller
         ]);
     }
 
-    public function store(StoreCategoryRequest $request, TenantContext $tenant): RedirectResponse
+    public function store(StoreCategoryRequest $request, TenantContext $tenant, AuditLogger $audit): RedirectResponse
     {
         $validated = $request->validated();
         $business = $tenant->businessOrFail();
         $name = trim((string) $validated['name']);
 
-        Category::create([
+        $category = Category::create([
             'name' => $name,
             'slug' => Category::generateUniqueSlug($name, $business->id),
             'description' => isset($validated['description']) && is_string($validated['description']) && trim($validated['description']) !== ''
@@ -64,19 +66,27 @@ class CategoryController extends Controller
             'is_active' => (bool) ($validated['is_active'] ?? true),
         ]);
 
+        $audit->log(
+            action: 'category.created',
+            description: "Membuat kategori {$category->name}.",
+            entity: $category,
+            newValues: $category->only(['name', 'is_active']),
+        );
+
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => "Category {$name} created.",
+            'message' => "Kategori {$name} berhasil dibuat.",
         ]);
 
         return to_route('categories.index');
     }
 
-    public function update(UpdateCategoryRequest $request, Category $category, TenantContext $tenant): RedirectResponse
+    public function update(UpdateCategoryRequest $request, Category $category, TenantContext $tenant, AuditLogger $audit): RedirectResponse
     {
         $validated = $request->validated();
         $business = $tenant->businessOrFail();
         $name = trim((string) $validated['name']);
+        $oldValues = $category->only(['name', 'is_active']);
 
         $category->update([
             'name' => $name,
@@ -91,25 +101,43 @@ class CategoryController extends Controller
                 : $category->is_active,
         ]);
 
+        $audit->log(
+            action: 'category.updated',
+            description: "Memperbarui kategori {$category->name}.",
+            entity: $category,
+            oldValues: $oldValues,
+            newValues: $category->only(['name', 'is_active']),
+        );
+
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => "Category {$category->name} updated.",
+            'message' => "Kategori {$category->name} berhasil diperbarui.",
         ]);
 
         return to_route('categories.index');
     }
 
-    public function destroy(Category $category): RedirectResponse
+    public function destroy(Category $category, AuditLogger $audit): RedirectResponse
     {
         Gate::authorize('delete', $category);
 
         $name = $category->name;
-        $category->products()->update(['category_id' => null]);
-        $category->delete();
+
+        DB::transaction(static function () use ($category, $name, $audit): void {
+            $category->products()->update(['category_id' => null]);
+            $category->delete();
+
+            $audit->log(
+                action: 'category.deleted',
+                description: "Menghapus kategori {$name}.",
+                entity: $category,
+                oldValues: ['name' => $name],
+            );
+        });
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => "Category {$name} deleted. Assigned products were kept uncategorized.",
+            'message' => "Kategori {$name} dihapus. Produk terkait tetap tersimpan tanpa kategori.",
         ]);
 
         return to_route('categories.index');

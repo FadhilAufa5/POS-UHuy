@@ -20,7 +20,7 @@ export default function AppLogo({
                 </span>
                 {showTagline && (
                     <span className="truncate text-[11px] text-muted-foreground">
-                        One platform. Every business.
+                        Satu platform. Setiap bisnis.
                     </span>
                 )}
             </div>

@@ -9,6 +9,8 @@ use App\Http\Requests\Team\UpdateTeamMemberRequest;
 use App\Models\BusinessMembership;
 use App\Models\User;
 use App\Notifications\BusinessActivityNotification;
+use App\Services\AuditLogger;
+use App\Services\SubscriptionService;
 use App\Support\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -89,10 +91,15 @@ class TeamMemberController extends Controller
         ]);
     }
 
-    public function store(StoreTeamMemberRequest $request, TenantContext $tenant): RedirectResponse
-    {
+    public function store(
+        StoreTeamMemberRequest $request,
+        TenantContext $tenant,
+        SubscriptionService $subscriptions,
+        AuditLogger $audit,
+    ): RedirectResponse {
         $validated = $request->validated();
         $business = $tenant->businessOrFail();
+        $subscriptions->assertWithinLimit($business, 'members', 'email');
         $email = (string) $validated['email'];
         $role = BusinessRole::from((string) $validated['role']);
 
@@ -107,7 +114,7 @@ class TeamMemberController extends Controller
 
                 if ($existingMembership !== null) {
                     throw ValidationException::withMessages([
-                        'email' => 'This user is already a member of this business.',
+                        'email' => 'Pengguna ini sudah menjadi anggota bisnis ini.',
                     ]);
                 }
             } else {
@@ -132,8 +139,8 @@ class TeamMemberController extends Controller
 
             $memberUser->notify(new BusinessActivityNotification(
                 businessId: $business->id,
-                title: "Added to {$business->name}",
-                message: "You were granted the {$role->label()} role in {$business->name}.",
+                title: "Ditambahkan ke {$business->name}",
+                message: "Anda diberikan peran {$role->label()} di {$business->name}.",
                 category: 'team',
                 actionUrl: route('dashboard', absolute: false),
             ));
@@ -144,9 +151,19 @@ class TeamMemberController extends Controller
         /** @var User $addedUser */
         $addedUser = $result['user'];
 
+        $audit->log(
+            action: 'team.member_added',
+            description: "Menambahkan {$addedUser->name} ({$addedUser->email}) sebagai {$role->label()}.",
+            entity: $addedUser,
+            newValues: ['email' => $addedUser->email, 'role' => $role->value],
+            business: $business,
+            actor: $request->user(),
+            request: $request,
+        );
+
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => "{$addedUser->name} added as {$role->label()}.",
+            'message' => "{$addedUser->name} ditambahkan sebagai {$role->label()}.",
         ]);
 
         return to_route('team.index');
@@ -156,13 +173,14 @@ class TeamMemberController extends Controller
         UpdateTeamMemberRequest $request,
         BusinessMembership $membership,
         TenantContext $tenant,
+        AuditLogger $audit,
     ): RedirectResponse {
         $validated = $request->validated();
         $newRole = BusinessRole::from((string) $validated['role']);
         $newStatus = MembershipStatus::from((string) $validated['status']);
         $business = $tenant->businessOrFail();
 
-        DB::transaction(function () use ($membership, $newRole, $newStatus, $business): void {
+        DB::transaction(function () use ($membership, $newRole, $newStatus, $business, $audit, $request): void {
             /** @var BusinessMembership $locked */
             $locked = BusinessMembership::query()->lockForUpdate()->findOrFail($membership->id);
 
@@ -179,17 +197,29 @@ class TeamMemberController extends Controller
 
                 if ($activeOwners <= 1) {
                     throw ValidationException::withMessages([
-                        'role' => 'A business must keep at least one active owner.',
+                        'role' => 'Bisnis harus memiliki minimal satu pemilik aktif.',
                     ]);
                 }
             }
 
             $previousRole = $locked->role;
+            $previousStatus = $locked->status;
 
             $locked->update([
                 'role' => $newRole,
                 'status' => $newStatus,
             ]);
+
+            $audit->log(
+                action: 'team.member_updated',
+                description: "Memperbarui {$locked->user->name}: peran {$previousRole->label()} → {$newRole->label()}, status {$previousStatus->label()} → {$newStatus->label()}.",
+                entity: $locked,
+                oldValues: ['role' => $previousRole->value, 'status' => $previousStatus->value],
+                newValues: ['role' => $newRole->value, 'status' => $newStatus->value],
+                business: $business,
+                actor: $request->user(),
+                request: $request,
+            );
 
             if ($newStatus === MembershipStatus::Inactive) {
                 $memberUser = $locked->user;
@@ -199,8 +229,8 @@ class TeamMemberController extends Controller
             } elseif ($previousRole !== $newRole) {
                 $locked->user->notify(new BusinessActivityNotification(
                     businessId: $business->id,
-                    title: 'Your role was updated',
-                    message: "Your role in {$business->name} changed from {$previousRole->label()} to {$newRole->label()}.",
+                    title: 'Peran Anda diperbarui',
+                    message: "Peran Anda di {$business->name} berubah dari {$previousRole->label()} menjadi {$newRole->label()}.",
                     category: 'team',
                     actionUrl: route('dashboard', absolute: false),
                 ));
@@ -209,18 +239,18 @@ class TeamMemberController extends Controller
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => 'Team member updated.',
+            'message' => 'Anggota tim berhasil diperbarui.',
         ]);
 
         return to_route('team.index');
     }
 
-    public function destroy(BusinessMembership $membership, TenantContext $tenant): RedirectResponse
+    public function destroy(BusinessMembership $membership, TenantContext $tenant, AuditLogger $audit, Request $request): RedirectResponse
     {
         Gate::authorize('delete', $membership);
         $business = $tenant->businessOrFail();
 
-        DB::transaction(function () use ($membership, $business): void {
+        DB::transaction(function () use ($membership, $business, $audit, $request): void {
             /** @var BusinessMembership $locked */
             $locked = BusinessMembership::query()->lockForUpdate()->findOrFail($membership->id);
 
@@ -233,13 +263,24 @@ class TeamMemberController extends Controller
 
                 if ($activeOwners <= 1) {
                     throw ValidationException::withMessages([
-                        'membership' => 'A business must keep at least one active owner.',
+                        'membership' => 'Bisnis harus memiliki minimal satu pemilik aktif.',
                     ]);
                 }
             }
 
             $memberUser = $locked->user;
+            $removedRole = $locked->role->value;
             $locked->delete();
+
+            $audit->log(
+                action: 'team.member_removed',
+                description: "Mengeluarkan {$memberUser->name} ({$memberUser->email}) dari {$business->name}.",
+                entity: $memberUser,
+                oldValues: ['email' => $memberUser->email, 'role' => $removedRole],
+                business: $business,
+                actor: $request->user(),
+                request: $request,
+            );
 
             if ($memberUser->current_business_id === $business->id) {
                 $memberUser->forceFill(['current_business_id' => null])->save();
@@ -248,7 +289,7 @@ class TeamMemberController extends Controller
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => 'Team member removed.',
+            'message' => 'Anggota tim berhasil dikeluarkan.',
         ]);
 
         return to_route('team.index');

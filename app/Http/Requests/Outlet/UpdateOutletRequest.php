@@ -60,8 +60,8 @@ class UpdateOutletRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'code.regex' => 'Outlet code may only contain uppercase letters, numbers, and hyphens.',
-            'code.unique' => 'This outlet code is already used in your business.',
+            'code.regex' => 'Kode outlet hanya boleh berisi huruf kapital, angka, dan tanda hubung.',
+            'code.unique' => 'Kode outlet ini sudah digunakan di bisnis Anda.',
         ];
     }
 }

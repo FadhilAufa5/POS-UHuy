@@ -11,13 +11,13 @@ class RegionalOptions
     {
         return [
             ['code' => 'ID', 'label' => 'Indonesia'],
-            ['code' => 'SG', 'label' => 'Singapore'],
+            ['code' => 'SG', 'label' => 'Singapura'],
             ['code' => 'MY', 'label' => 'Malaysia'],
-            ['code' => 'PH', 'label' => 'Philippines'],
+            ['code' => 'PH', 'label' => 'Filipina'],
             ['code' => 'TH', 'label' => 'Thailand'],
             ['code' => 'VN', 'label' => 'Vietnam'],
-            ['code' => 'US', 'label' => 'United States'],
-            ['code' => 'GB', 'label' => 'United Kingdom'],
+            ['code' => 'US', 'label' => 'Amerika Serikat'],
+            ['code' => 'GB', 'label' => 'Inggris Raya'],
             ['code' => 'AU', 'label' => 'Australia'],
         ];
     }
@@ -36,15 +36,15 @@ class RegionalOptions
     public static function currencies(): array
     {
         return [
-            ['code' => 'IDR', 'label' => 'IDR — Indonesian Rupiah'],
-            ['code' => 'USD', 'label' => 'USD — US Dollar'],
-            ['code' => 'SGD', 'label' => 'SGD — Singapore Dollar'],
-            ['code' => 'MYR', 'label' => 'MYR — Malaysian Ringgit'],
-            ['code' => 'PHP', 'label' => 'PHP — Philippine Peso'],
-            ['code' => 'THB', 'label' => 'THB — Thai Baht'],
-            ['code' => 'VND', 'label' => 'VND — Vietnamese Dong'],
-            ['code' => 'GBP', 'label' => 'GBP — British Pound'],
-            ['code' => 'AUD', 'label' => 'AUD — Australian Dollar'],
+            ['code' => 'IDR', 'label' => 'IDR — Rupiah Indonesia'],
+            ['code' => 'USD', 'label' => 'USD — Dolar AS'],
+            ['code' => 'SGD', 'label' => 'SGD — Dolar Singapura'],
+            ['code' => 'MYR', 'label' => 'MYR — Ringgit Malaysia'],
+            ['code' => 'PHP', 'label' => 'PHP — Peso Filipina'],
+            ['code' => 'THB', 'label' => 'THB — Baht Thailand'],
+            ['code' => 'VND', 'label' => 'VND — Dong Vietnam'],
+            ['code' => 'GBP', 'label' => 'GBP — Poundsterling Inggris'],
+            ['code' => 'AUD', 'label' => 'AUD — Dolar Australia'],
             ['code' => 'EUR', 'label' => 'EUR — Euro'],
         ];
     }

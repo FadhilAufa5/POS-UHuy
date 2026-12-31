@@ -223,20 +223,20 @@ export default function OutletsIndex({
         label: string;
         count: number;
     }[] = [
-        { value: 'all', label: 'All', count: summary.total },
-        { value: 'active', label: 'Active', count: summary.active },
-        { value: 'inactive', label: 'Inactive', count: summary.inactive },
+        { value: 'all', label: 'Semua', count: summary.total },
+        { value: 'active', label: 'Aktif', count: summary.active },
+        { value: 'inactive', label: 'Nonaktif', count: summary.inactive },
     ];
 
     const hasActiveFilter = filters.search !== '' || filters.status !== 'all';
 
     return (
         <>
-            <Head title="Outlets" />
+            <Head title="Outlet" />
             <div className="flex flex-1 flex-col gap-6 px-4 py-6 md:px-6">
                 <PageHeader
-                    title="Outlets"
-                    description={`Manage store locations and branch codes for ${businessName}.`}
+                    title="Outlet"
+                    description={`Kelola lokasi toko dan kode cabang untuk ${businessName}.`}
                     actions={
                         canManage ? (
                             <Button
@@ -245,7 +245,7 @@ export default function OutletsIndex({
                                 data-test="create-outlet-button"
                             >
                                 <Plus className="size-4" />
-                                Add outlet
+                                Tambah outlet
                             </Button>
                         ) : undefined
                     }
@@ -255,7 +255,7 @@ export default function OutletsIndex({
                     <div
                         className="flex flex-wrap items-center gap-1 rounded-lg border border-border bg-card p-1"
                         role="tablist"
-                        aria-label="Filter outlets by status"
+                        aria-label="Filter outlet berdasarkan status"
                     >
                         {statusTabs.map((tab) => (
                             <button
@@ -299,13 +299,13 @@ export default function OutletsIndex({
                                 onChange={(event) =>
                                     setSearchValue(event.target.value)
                                 }
-                                placeholder="Search name, code, city..."
+                                placeholder="Cari nama, kode, kota..."
                                 className="h-9 pl-8 text-sm"
-                                aria-label="Search outlets"
+                                aria-label="Cari outlet"
                             />
                         </div>
                         <Button type="submit" variant="outline" size="sm">
-                            Search
+                            Cari
                         </Button>
                     </form>
                 </div>
@@ -318,13 +318,13 @@ export default function OutletsIndex({
                             icon={Store}
                             title={
                                 hasActiveFilter
-                                    ? 'No matching outlets'
-                                    : 'No outlets yet'
+                                    ? 'Outlet tidak ditemukan'
+                                    : 'Belum ada outlet'
                             }
                             description={
                                 hasActiveFilter
-                                    ? 'Try clearing your search query or switching the status filter.'
-                                    : 'Add your first store location to start managing operations.'
+                                    ? 'Coba hapus kata kunci pencarian atau ubah filter status.'
+                                    : 'Tambahkan lokasi toko pertama Anda untuk mulai mengelola operasional.'
                             }
                             className="rounded-none border-0"
                             action={
@@ -340,12 +340,12 @@ export default function OutletsIndex({
                                             });
                                         }}
                                     >
-                                        Clear filters
+                                        Hapus filter
                                     </Button>
                                 ) : canManage ? (
                                     <Button size="sm" onClick={openCreateModal}>
                                         <Plus className="size-4" />
-                                        Add outlet
+                                        Tambah outlet
                                     </Button>
                                 ) : undefined
                             }
@@ -356,18 +356,18 @@ export default function OutletsIndex({
                                 <TableHeader>
                                     <TableRow className="hover:bg-transparent">
                                         <TableHead>Outlet</TableHead>
-                                        <TableHead>Code</TableHead>
+                                        <TableHead>Kode</TableHead>
                                         <TableHead className="hidden md:table-cell">
-                                            Location
+                                            Lokasi
                                         </TableHead>
                                         <TableHead className="hidden sm:table-cell">
-                                            Phone
+                                            Telepon
                                         </TableHead>
                                         <TableHead>Status</TableHead>
                                         {canManage && (
                                             <TableHead className="w-12 text-right">
                                                 <span className="sr-only">
-                                                    Actions
+                                                    Aksi
                                                 </span>
                                             </TableHead>
                                         )}
@@ -386,7 +386,7 @@ export default function OutletsIndex({
                                                             variant="secondary"
                                                             className="px-1.5 py-0 text-[10px]"
                                                         >
-                                                            Primary
+                                                            Utama
                                                         </Badge>
                                                     )}
                                                 </div>
@@ -425,7 +425,7 @@ export default function OutletsIndex({
                                                                 variant="ghost"
                                                                 size="icon"
                                                                 className="size-8"
-                                                                aria-label={`Actions for ${outlet.name}`}
+                                                                aria-label={`Aksi untuk ${outlet.name}`}
                                                             >
                                                                 <MoreHorizontal className="size-4" />
                                                             </Button>
@@ -439,7 +439,7 @@ export default function OutletsIndex({
                                                                 }
                                                             >
                                                                 <Pencil className="size-3.5" />
-                                                                Edit outlet
+                                                                Ubah outlet
                                                             </DropdownMenuItem>
                                                             {!outlet.is_primary && (
                                                                 <DropdownMenuItem
@@ -450,8 +450,8 @@ export default function OutletsIndex({
                                                                     }
                                                                 >
                                                                     <Star className="size-3.5" />
-                                                                    Set as
-                                                                    primary
+                                                                    Jadikan
+                                                                    utama
                                                                 </DropdownMenuItem>
                                                             )}
                                                             <DropdownMenuSeparator />
@@ -469,7 +469,7 @@ export default function OutletsIndex({
                                                                 }
                                                             >
                                                                 <Trash2 className="size-3.5" />
-                                                                Delete outlet
+                                                                Hapus outlet
                                                             </DropdownMenuItem>
                                                         </DropdownMenuContent>
                                                     </DropdownMenu>
@@ -489,19 +489,19 @@ export default function OutletsIndex({
                 <DialogContent className="sm:max-w-lg">
                     <DialogHeader>
                         <DialogTitle>
-                            {editingOutlet ? 'Edit outlet' : 'Add outlet'}
+                            {editingOutlet ? 'Ubah outlet' : 'Tambah outlet'}
                         </DialogTitle>
                         <DialogDescription>
                             {editingOutlet
-                                ? 'Update location details and active status for this outlet.'
-                                : 'Create a new store or branch location under your active business.'}
+                                ? 'Perbarui detail lokasi dan status aktif outlet ini.'
+                                : 'Buat lokasi toko atau cabang baru di bawah bisnis aktif Anda.'}
                         </DialogDescription>
                     </DialogHeader>
                     <form onSubmit={handleSave} className="space-y-4">
                         <div className="grid gap-4 sm:grid-cols-3">
                             <div className="grid gap-2 sm:col-span-2">
                                 <Label htmlFor="modal-outlet-name">
-                                    Outlet name
+                                    Nama outlet
                                 </Label>
                                 <Input
                                     id="modal-outlet-name"
@@ -509,13 +509,13 @@ export default function OutletsIndex({
                                     onChange={(event) =>
                                         form.setData('name', event.target.value)
                                     }
-                                    placeholder="e.g. Kemang Branch"
+                                    placeholder="cth. Cabang Kemang"
                                     required
                                 />
                                 <InputError message={form.errors.name} />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="modal-outlet-code">Code</Label>
+                                <Label htmlFor="modal-outlet-code">Kode</Label>
                                 <Input
                                     id="modal-outlet-code"
                                     value={form.data.code}
@@ -535,7 +535,7 @@ export default function OutletsIndex({
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="modal-outlet-phone">Phone</Label>
+                            <Label htmlFor="modal-outlet-phone">Telepon</Label>
                             <Input
                                 id="modal-outlet-phone"
                                 value={form.data.phone}
@@ -548,9 +548,7 @@ export default function OutletsIndex({
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="modal-outlet-address">
-                                Address
-                            </Label>
+                            <Label htmlFor="modal-outlet-address">Alamat</Label>
                             <Textarea
                                 id="modal-outlet-address"
                                 value={form.data.address}
@@ -564,7 +562,7 @@ export default function OutletsIndex({
 
                         <div className="grid gap-3 sm:grid-cols-3">
                             <div className="grid gap-2">
-                                <Label htmlFor="modal-outlet-city">City</Label>
+                                <Label htmlFor="modal-outlet-city">Kota</Label>
                                 <Input
                                     id="modal-outlet-city"
                                     value={form.data.city}
@@ -575,7 +573,7 @@ export default function OutletsIndex({
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="modal-outlet-state">
-                                    State / Province
+                                    Provinsi
                                 </Label>
                                 <Input
                                     id="modal-outlet-state"
@@ -590,7 +588,7 @@ export default function OutletsIndex({
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="modal-outlet-postal">
-                                    Postal code
+                                    Kode pos
                                 </Label>
                                 <Input
                                     id="modal-outlet-postal"
@@ -625,7 +623,7 @@ export default function OutletsIndex({
                                     htmlFor="modal-outlet-active"
                                     className="cursor-pointer font-normal"
                                 >
-                                    Active outlet
+                                    Outlet aktif
                                 </Label>
                             </div>
                             {!editingOutlet && (
@@ -648,7 +646,7 @@ export default function OutletsIndex({
                                         htmlFor="modal-outlet-primary"
                                         className="cursor-pointer font-normal"
                                     >
-                                        Set as primary outlet
+                                        Jadikan sebagai outlet utama
                                     </Label>
                                 </div>
                             )}
@@ -662,13 +660,13 @@ export default function OutletsIndex({
                                 onClick={() => setDialogOpen(false)}
                                 disabled={form.processing}
                             >
-                                Cancel
+                                Batal
                             </Button>
                             <Button type="submit" disabled={form.processing}>
                                 {form.processing && <Spinner />}
                                 {editingOutlet
-                                    ? 'Save changes'
-                                    : 'Create outlet'}
+                                    ? 'Simpan perubahan'
+                                    : 'Buat outlet'}
                             </Button>
                         </DialogFooter>
                     </form>
@@ -682,13 +680,13 @@ export default function OutletsIndex({
                         setDeleteTarget(null);
                     }
                 }}
-                title="Delete outlet"
+                title="Hapus outlet"
                 description={
                     deleteTarget
-                        ? `Remove "${deleteTarget.name}" (${deleteTarget.code}) from ${businessName}? This action can be audited later.`
+                        ? `Hapus "${deleteTarget.name}" (${deleteTarget.code}) dari ${businessName}? Tindakan ini akan dicatat di log audit.`
                         : ''
                 }
-                confirmLabel="Delete outlet"
+                confirmLabel="Hapus outlet"
                 variant="destructive"
                 processing={deleting}
                 onConfirm={handleDelete}
@@ -700,6 +698,6 @@ export default function OutletsIndex({
 OutletsIndex.layout = {
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
-        { title: 'Outlets', href: outletsIndex.url() },
+        { title: 'Outlet', href: outletsIndex.url() },
     ],
 };

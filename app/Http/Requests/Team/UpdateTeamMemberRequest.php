@@ -41,7 +41,7 @@ class UpdateTeamMemberRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'role.in' => 'You are not allowed to assign that role.',
+            'role.in' => 'Anda tidak diizinkan menetapkan peran tersebut.',
         ];
     }
 }

@@ -132,7 +132,7 @@ test('crossing minimum stock threshold sends a low-stock notification to owner',
         'reason' => 'Manual deduction',
     ]);
 
-    expect($owner->notifications()->where('data->title', 'Low stock alert')->count())->toBe(1);
+    expect($owner->notifications()->where('data->title', 'Peringatan stok menipis')->count())->toBe(1);
 
     $this->actingAs($owner)
         ->get(route('inventory.index', ['outlet_id' => $outlet->id, 'filter' => 'low_stock']))

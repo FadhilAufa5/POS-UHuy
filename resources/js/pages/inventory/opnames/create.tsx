@@ -122,19 +122,19 @@ export default function StockOpnameCreate({
 
     return (
         <>
-            <Head title="New stock opname" />
+            <Head title="Stok opname baru" />
             <form
                 onSubmit={handleFormSubmit}
                 className="flex flex-1 flex-col gap-6 px-4 py-6 md:px-6"
             >
                 <PageHeader
-                    title="New stock opname"
-                    description="Enter actual counted stock quantities per item. Completing records variance movements automatically."
+                    title="Stok opname baru"
+                    description="Masukkan jumlah stok fisik hasil hitung per barang. Penyelesaian akan otomatis mencatat selisih pergerakan stok."
                     actions={
                         <Button variant="outline" size="sm" asChild>
                             <Link href={opnamesIndex.url()}>
                                 <ArrowLeft className="size-3.5" />
-                                Back to opnames
+                                Kembali ke daftar opname
                             </Link>
                         </Button>
                     }
@@ -148,7 +148,7 @@ export default function StockOpnameCreate({
                             onValueChange={handleOutletChange}
                         >
                             <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Select outlet" />
+                                <SelectValue placeholder="Pilih outlet" />
                             </SelectTrigger>
                             <SelectContent>
                                 {outlets.map((outlet) => (
@@ -164,13 +164,13 @@ export default function StockOpnameCreate({
                     </div>
                     <div className="grid gap-2 sm:col-span-2">
                         <Label htmlFor="opname-notes">
-                            Session notes (optional)
+                            Catatan sesi (opsional)
                         </Label>
                         <Textarea
                             id="opname-notes"
                             value={notes}
                             onChange={(event) => setNotes(event.target.value)}
-                            placeholder="e.g. Monthly cycle count — front shelf"
+                            placeholder="cth. Hitung rutin bulanan — rak depan"
                             rows={1}
                         />
                     </div>
@@ -180,26 +180,26 @@ export default function StockOpnameCreate({
                     {items.length === 0 ? (
                         <EmptyState
                             icon={ClipboardCheck}
-                            title="No tracked products available"
-                            description="Add tracked products first before starting a stock opname."
+                            title="Tidak ada produk terlacak"
+                            description="Tambahkan produk dengan pelacakan stok terlebih dahulu sebelum memulai stok opname."
                             className="rounded-none border-0"
                         />
                     ) : (
                         <Table>
                             <TableHeader>
                                 <TableRow className="hover:bg-transparent">
-                                    <TableHead>Product / Variant</TableHead>
+                                    <TableHead>Produk / Varian</TableHead>
                                     <TableHead className="hidden sm:table-cell">
                                         SKU
                                     </TableHead>
                                     <TableHead className="text-right">
-                                        System qty
+                                        Stok sistem
                                     </TableHead>
                                     <TableHead className="w-36 text-right">
-                                        Counted qty
+                                        Hasil hitung
                                     </TableHead>
                                     <TableHead className="text-right">
-                                        Variance
+                                        Selisih
                                     </TableHead>
                                 </TableRow>
                             </TableHeader>
@@ -278,7 +278,7 @@ export default function StockOpnameCreate({
                             <span className="font-medium text-foreground">
                                 {varianceSummary.changed}
                             </span>{' '}
-                            item(s) with variance (net{' '}
+                            barang berselisih (total{' '}
                             <span className="font-mono font-medium text-foreground">
                                 {varianceSummary.netDiff > 0
                                     ? `+${varianceSummary.netDiff}`
@@ -293,7 +293,7 @@ export default function StockOpnameCreate({
                                 disabled={submitting}
                                 onClick={() => submit(false)}
                             >
-                                Save draft
+                                Simpan draf
                             </Button>
                             <Button
                                 type="submit"
@@ -301,7 +301,7 @@ export default function StockOpnameCreate({
                                 data-test="complete-opname-button"
                             >
                                 {submitting && <Spinner />}
-                                Complete &amp; apply
+                                Selesaikan &amp; terapkan
                             </Button>
                         </div>
                     </div>
@@ -314,8 +314,8 @@ export default function StockOpnameCreate({
 StockOpnameCreate.layout = {
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
-        { title: 'Inventory', href: inventoryIndex.url() },
-        { title: 'Stock opname', href: opnamesIndex.url() },
-        { title: 'New count', href: '#' },
+        { title: 'Inventori', href: inventoryIndex.url() },
+        { title: 'Stok opname', href: opnamesIndex.url() },
+        { title: 'Hitung baru', href: '#' },
     ],
 };

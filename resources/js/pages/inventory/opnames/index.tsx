@@ -54,24 +54,24 @@ export default function StockOpnamesIndex({
 }) {
     return (
         <>
-            <Head title="Stock opname" />
+            <Head title="Stok opname" />
             <div className="flex flex-1 flex-col gap-6 px-4 py-6 md:px-6">
                 <PageHeader
-                    title="Stock opname"
-                    description="Perform physical counts and reconcile variance with auditable inventory movements."
+                    title="Stok opname"
+                    description="Lakukan penghitungan fisik stok dan sesuaikan selisihnya dengan pergerakan inventori yang tercatat."
                     actions={
                         <>
                             <Button variant="outline" size="sm" asChild>
                                 <Link href={inventoryIndex.url()}>
                                     <ArrowLeft className="size-3.5" />
-                                    Back to inventory
+                                    Kembali ke inventori
                                 </Link>
                             </Button>
                             {canManage && (
                                 <Button size="sm" asChild>
                                     <Link href={createOpname.url()}>
                                         <Plus className="size-4" />
-                                        New stock opname
+                                        Stok opname baru
                                     </Link>
                                 </Button>
                             )}
@@ -83,15 +83,15 @@ export default function StockOpnamesIndex({
                     {opnames.data.length === 0 ? (
                         <EmptyState
                             icon={ClipboardCheck}
-                            title="No stock opname sessions yet"
-                            description="Start a physical count for an outlet to reconcile discrepancies."
+                            title="Belum ada sesi stok opname"
+                            description="Mulai penghitungan fisik di outlet untuk mencocokkan selisih stok."
                             className="rounded-none border-0"
                             action={
                                 canManage ? (
                                     <Button size="sm" asChild>
                                         <Link href={createOpname.url()}>
                                             <Plus className="size-4" />
-                                            New stock opname
+                                            Stok opname baru
                                         </Link>
                                     </Button>
                                 ) : undefined
@@ -102,16 +102,16 @@ export default function StockOpnamesIndex({
                             <Table>
                                 <TableHeader>
                                     <TableRow className="hover:bg-transparent">
-                                        <TableHead>Code</TableHead>
+                                        <TableHead>Kode</TableHead>
                                         <TableHead>Outlet</TableHead>
-                                        <TableHead>Items</TableHead>
+                                        <TableHead>Barang</TableHead>
                                         <TableHead>Status</TableHead>
                                         <TableHead className="hidden md:table-cell">
-                                            Created by
+                                            Dibuat oleh
                                         </TableHead>
                                         <TableHead className="text-right">
                                             <span className="sr-only">
-                                                View
+                                                Lihat
                                             </span>
                                         </TableHead>
                                     </TableRow>
@@ -147,7 +147,9 @@ export default function StockOpnamesIndex({
                                                     {opname.created_at
                                                         ? new Date(
                                                               opname.created_at,
-                                                          ).toLocaleString()
+                                                          ).toLocaleString(
+                                                              'id-ID',
+                                                          )
                                                         : '—'}
                                                 </p>
                                             </TableCell>
@@ -162,7 +164,7 @@ export default function StockOpnamesIndex({
                                                             opname: opname.id,
                                                         })}
                                                     >
-                                                        View
+                                                        Lihat
                                                     </Link>
                                                 </Button>
                                             </TableCell>
@@ -182,7 +184,7 @@ export default function StockOpnamesIndex({
 StockOpnamesIndex.layout = {
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
-        { title: 'Inventory', href: inventoryIndex.url() },
-        { title: 'Stock opname', href: opnamesIndex.url() },
+        { title: 'Inventori', href: inventoryIndex.url() },
+        { title: 'Stok opname', href: opnamesIndex.url() },
     ],
 };

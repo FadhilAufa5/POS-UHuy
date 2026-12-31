@@ -6,6 +6,8 @@ use App\Http\Requests\Outlet\StoreOutletRequest;
 use App\Http\Requests\Outlet\UpdateOutletRequest;
 use App\Models\Outlet;
 use App\Notifications\BusinessActivityNotification;
+use App\Services\AuditLogger;
+use App\Services\SubscriptionService;
 use App\Support\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -72,10 +74,15 @@ class OutletController extends Controller
         ]);
     }
 
-    public function store(StoreOutletRequest $request, TenantContext $tenant): RedirectResponse
-    {
+    public function store(
+        StoreOutletRequest $request,
+        TenantContext $tenant,
+        SubscriptionService $subscriptions,
+        AuditLogger $audit,
+    ): RedirectResponse {
         $validated = $request->validated();
         $business = $tenant->businessOrFail();
+        $subscriptions->assertWithinLimit($business, 'outlets', 'name');
 
         $outlet = DB::transaction(function () use ($validated): Outlet {
             $hasExistingPrimary = Outlet::query()->where('is_primary', true)->exists();
@@ -99,32 +106,43 @@ class OutletController extends Controller
             ]);
         });
 
+        $audit->log(
+            action: 'outlet.created',
+            description: "Membuat outlet {$outlet->name} ({$outlet->code}).",
+            entity: $outlet,
+            newValues: $outlet->only(['name', 'code', 'is_primary', 'is_active']),
+            business: $business,
+            actor: $request->user(),
+            request: $request,
+        );
+
         $request->user()->notify(new BusinessActivityNotification(
             businessId: $business->id,
-            title: 'Outlet created',
-            message: "{$outlet->name} ({$outlet->code}) was added to {$business->name}.",
+            title: 'Outlet dibuat',
+            message: "{$outlet->name} ({$outlet->code}) telah ditambahkan ke {$business->name}.",
             category: 'outlet',
             actionUrl: route('outlets.index', absolute: false),
         ));
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => "Outlet {$outlet->name} created.",
+            'message' => "Outlet {$outlet->name} berhasil dibuat.",
         ]);
 
         return to_route('outlets.index');
     }
 
-    public function update(UpdateOutletRequest $request, Outlet $outlet): RedirectResponse
+    public function update(UpdateOutletRequest $request, Outlet $outlet, AuditLogger $audit): RedirectResponse
     {
         $validated = $request->validated();
+        $oldValues = $outlet->only(['name', 'code', 'phone', 'city', 'is_active']);
         $isActive = array_key_exists('is_active', $validated)
             ? (bool) $validated['is_active']
             : $outlet->is_active;
 
         if ($outlet->is_primary && ! $isActive) {
             throw ValidationException::withMessages([
-                'is_active' => 'Set another outlet as primary before deactivating this outlet.',
+                'is_active' => 'Tetapkan outlet lain sebagai utama sebelum menonaktifkan outlet ini.',
             ]);
         }
 
@@ -139,60 +157,83 @@ class OutletController extends Controller
             'is_active' => $isActive,
         ]);
 
+        $audit->log(
+            action: 'outlet.updated',
+            description: "Memperbarui outlet {$outlet->name} ({$outlet->code}).",
+            entity: $outlet,
+            oldValues: $oldValues,
+            newValues: $outlet->only(['name', 'code', 'phone', 'city', 'is_active']),
+        );
+
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => "Outlet {$outlet->name} updated.",
+            'message' => "Outlet {$outlet->name} berhasil diperbarui.",
         ]);
 
         return to_route('outlets.index');
     }
 
-    public function setPrimary(Outlet $outlet): RedirectResponse
+    public function setPrimary(Outlet $outlet, AuditLogger $audit): RedirectResponse
     {
         Gate::authorize('update', $outlet);
 
-        DB::transaction(function () use ($outlet): void {
+        DB::transaction(function () use ($outlet, $audit): void {
             Outlet::query()->lockForUpdate()->where('is_primary', true)->update(['is_primary' => false]);
 
             $outlet->forceFill([
                 'is_primary' => true,
                 'is_active' => true,
             ])->save();
+
+            $audit->log(
+                action: 'outlet.primary_changed',
+                description: "Menetapkan {$outlet->name} ({$outlet->code}) sebagai outlet utama.",
+                entity: $outlet,
+                newValues: ['is_primary' => true],
+            );
         });
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => "{$outlet->name} is now your primary outlet.",
+            'message' => "{$outlet->name} kini menjadi outlet utama Anda.",
         ]);
 
         return to_route('outlets.index');
     }
 
-    public function destroy(Outlet $outlet): RedirectResponse
+    public function destroy(Outlet $outlet, AuditLogger $audit): RedirectResponse
     {
         Gate::authorize('delete', $outlet);
 
-        DB::transaction(function () use ($outlet): void {
+        DB::transaction(function () use ($outlet, $audit): void {
             $totalOutlets = Outlet::query()->lockForUpdate()->count();
 
             if ($totalOutlets <= 1) {
                 throw ValidationException::withMessages([
-                    'outlet' => 'A business must keep at least one outlet.',
+                    'outlet' => 'Bisnis harus memiliki minimal satu outlet.',
                 ]);
             }
 
             if ($outlet->is_primary) {
                 throw ValidationException::withMessages([
-                    'outlet' => 'Assign another primary outlet before deleting this one.',
+                    'outlet' => 'Tetapkan outlet utama lain sebelum menghapus outlet ini.',
                 ]);
             }
 
+            $oldValues = $outlet->only(['name', 'code']);
             $outlet->delete();
+
+            $audit->log(
+                action: 'outlet.deleted',
+                description: "Menghapus outlet {$oldValues['name']} ({$oldValues['code']}).",
+                entity: $outlet,
+                oldValues: $oldValues,
+            );
         });
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => "Outlet {$outlet->name} deleted.",
+            'message' => "Outlet {$outlet->name} berhasil dihapus.",
         ]);
 
         return to_route('outlets.index');

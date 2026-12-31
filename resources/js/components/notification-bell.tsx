@@ -67,8 +67,8 @@ export function NotificationBell() {
                     className="relative size-9 text-muted-foreground hover:text-foreground"
                     aria-label={
                         unreadCount > 0
-                            ? `Notifications (${unreadCount} unread)`
-                            : 'Notifications'
+                            ? `Notifikasi (${unreadCount} belum dibaca)`
+                            : 'Notifikasi'
                     }
                     data-test="notification-bell-trigger"
                 >
@@ -87,10 +87,10 @@ export function NotificationBell() {
             >
                 <div className="flex items-center justify-between px-3 py-2.5">
                     <DropdownMenuLabel className="p-0 text-sm font-medium">
-                        Notifications
+                        Notifikasi
                         {unreadCount > 0 && (
                             <span className="ml-1.5 text-xs font-normal text-muted-foreground tabular-nums">
-                                ({unreadCount} unread)
+                                ({unreadCount} belum dibaca)
                             </span>
                         )}
                     </DropdownMenuLabel>
@@ -103,7 +103,7 @@ export function NotificationBell() {
                             className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
                         >
                             <CheckCheck className="size-3.5" />
-                            Mark all read
+                            Tandai semua dibaca
                         </Button>
                     )}
                 </div>
@@ -113,10 +113,10 @@ export function NotificationBell() {
                     <div className="flex flex-col items-center justify-center px-4 py-8 text-center">
                         <Bell className="mb-2 size-5 text-muted-foreground/60" />
                         <p className="text-sm font-medium text-foreground">
-                            You're all caught up
+                            Semua sudah dibaca
                         </p>
                         <p className="mt-0.5 text-xs text-muted-foreground">
-                            Workspace updates will appear here.
+                            Pembaruan ruang kerja akan muncul di sini.
                         </p>
                     </div>
                 ) : (
@@ -168,7 +168,7 @@ export function NotificationBell() {
                         asChild
                     >
                         <Link href={notificationsIndex.url()}>
-                            View all notifications
+                            Lihat semua notifikasi
                         </Link>
                     </Button>
                 </div>

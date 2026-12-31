@@ -31,8 +31,8 @@ export class ErrorBoundary extends Component<Props, State> {
             return (
                 <div className="p-6">
                     <ErrorState
-                        title="Unexpected display error"
-                        description="An unexpected error occurred while rendering this view. Try refreshing this section."
+                        title="Kesalahan tampilan tak terduga"
+                        description="Terjadi kesalahan tak terduga saat menampilkan bagian ini. Silakan coba muat ulang."
                         onRetry={this.handleRetry}
                     />
                 </div>

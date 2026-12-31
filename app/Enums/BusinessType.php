@@ -12,20 +12,20 @@ enum BusinessType: string
     public function label(): string
     {
         return match ($this) {
-            self::General => 'General Business',
-            self::Retail => 'Retail Store',
-            self::FoodAndBeverage => 'Food & Beverage',
-            self::Service => 'Service Business',
+            self::General => 'Bisnis Umum',
+            self::Retail => 'Toko Ritel',
+            self::FoodAndBeverage => 'Makanan & Minuman',
+            self::Service => 'Bisnis Jasa',
         };
     }
 
     public function description(): string
     {
         return match ($this) {
-            self::General => 'Flexible daily sales, products, and customer tracking for SMEs.',
-            self::Retail => 'Inventory-ready workflows for shops, minimarkets, and boutiques.',
-            self::FoodAndBeverage => 'Tables, kitchen orders, and menu modifiers for cafes and restaurants.',
-            self::Service => 'Appointments, staff scheduling, and service packages.',
+            self::General => 'Penjualan harian fleksibel, produk, dan pelanggan untuk UMKM.',
+            self::Retail => 'Alur kerja siap inventori untuk toko, minimarket, dan butik.',
+            self::FoodAndBeverage => 'Meja, pesanan dapur, dan modifikasi menu untuk kafe & restoran.',
+            self::Service => 'Janji temu, jadwal staf, dan paket layanan.',
         };
     }
 

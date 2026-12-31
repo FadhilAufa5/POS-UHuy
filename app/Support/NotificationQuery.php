@@ -36,7 +36,7 @@ class NotificationQuery
 
         return [
             'id' => $notification->id,
-            'title' => (string) ($data['title'] ?? 'Notification'),
+            'title' => (string) ($data['title'] ?? 'Notifikasi'),
             'message' => (string) ($data['message'] ?? ''),
             'category' => (string) ($data['category'] ?? 'system'),
             'actionUrl' => isset($data['action_url']) && is_string($data['action_url']) ? $data['action_url'] : null,

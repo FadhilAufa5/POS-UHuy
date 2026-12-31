@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\BusinessMembership;
+use App\Services\SubscriptionService;
 use App\Support\NotificationQuery;
 use App\Support\TenantContext;
 use Illuminate\Http\Request;
@@ -101,6 +102,7 @@ class HandleInertiaRequests extends Middleware
                 'roleLabel' => $membership?->role->label(),
                 'permissions' => $membership !== null ? $membership->role->permissionValues() : [],
                 'businesses' => $businesses,
+                'subscription' => app(SubscriptionService::class)->summaryFor($business),
             ],
             'notifications' => $notifications,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',

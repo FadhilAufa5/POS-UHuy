@@ -11,10 +11,10 @@ export function Pagination<T>({ data }: { data: PaginatedResponse<T> }) {
     return (
         <div className="flex flex-col gap-3 border-t border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs text-muted-foreground tabular-nums">
-                Showing{' '}
+                Menampilkan{' '}
                 <span className="font-medium text-foreground">{data.from}</span>
                 –<span className="font-medium text-foreground">{data.to}</span>{' '}
-                of{' '}
+                dari{' '}
                 <span className="font-medium text-foreground">
                     {data.total}
                 </span>
@@ -34,12 +34,12 @@ export function Pagination<T>({ data }: { data: PaginatedResponse<T> }) {
                                 preserveScroll
                             >
                                 <ChevronLeft className="size-3.5" />
-                                Previous
+                                Sebelumnya
                             </Link>
                         ) : (
                             <span>
                                 <ChevronLeft className="size-3.5" />
-                                Previous
+                                Sebelumnya
                             </span>
                         )}
                     </Button>
@@ -58,12 +58,12 @@ export function Pagination<T>({ data }: { data: PaginatedResponse<T> }) {
                                 preserveState
                                 preserveScroll
                             >
-                                Next
+                                Berikutnya
                                 <ChevronRight className="size-3.5" />
                             </Link>
                         ) : (
                             <span>
-                                Next
+                                Berikutnya
                                 <ChevronRight className="size-3.5" />
                             </span>
                         )}

@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\StockOpname;
 use App\Models\StockOpnameItem;
+use App\Services\AuditLogger;
 use App\Services\InventoryService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -43,7 +44,7 @@ class StockOpnameController extends Controller
                 'status_label' => $opname->status->label(),
                 'items_count' => $opname->items_count,
                 'notes' => $opname->notes,
-                'creator_name' => $opname->creator->name ?? 'System',
+                'creator_name' => $opname->creator->name ?? 'Sistem',
                 'completer_name' => $opname->completer?->name,
                 'completed_at' => $opname->completed_at?->toISOString(),
                 'created_at' => $opname->created_at?->toISOString(),
@@ -125,13 +126,13 @@ class StockOpnameController extends Controller
         ]);
     }
 
-    public function store(StoreStockOpnameRequest $request, InventoryService $inventory): RedirectResponse
+    public function store(StoreStockOpnameRequest $request, InventoryService $inventory, AuditLogger $audit): RedirectResponse
     {
         $validated = $request->validated();
         $user = $request->user();
         $completeNow = (bool) ($validated['complete_now'] ?? false);
 
-        $opname = DB::transaction(function () use ($validated, $user, $completeNow, $inventory): StockOpname {
+        $opname = DB::transaction(function () use ($validated, $user, $completeNow, $inventory, $audit): StockOpname {
             $outlet = Outlet::query()->findOrFail((int) $validated['outlet_id']);
             $code = $this->generateOpnameCode();
 
@@ -205,14 +206,23 @@ class StockOpnameController extends Controller
                 ]);
             }
 
+            $audit->log(
+                action: $completeNow ? 'opname.completed' : 'opname.created',
+                description: $completeNow
+                    ? "Menyelesaikan stok opname {$opname->code} di {$outlet->name}."
+                    : "Membuat draf stok opname {$opname->code} di {$outlet->name}.",
+                entity: $opname,
+                newValues: ['code' => $opname->code, 'status' => $opname->status->value, 'outlet_id' => $outlet->id],
+            );
+
             return $opname;
         });
 
         Inertia::flash('toast', [
             'type' => 'success',
             'message' => $completeNow
-                ? "Stock opname {$opname->code} completed and movements recorded."
-                : "Stock opname draft {$opname->code} saved.",
+                ? "Stok opname {$opname->code} selesai dan pergerakan stok tercatat."
+                : "Draf stok opname {$opname->code} berhasil disimpan.",
         ]);
 
         return to_route('inventory.opnames.show', $opname);
@@ -239,7 +249,7 @@ class StockOpnameController extends Controller
                 'status' => $opname->status->value,
                 'status_label' => $opname->status->label(),
                 'notes' => $opname->notes,
-                'creator_name' => $opname->creator->name ?? 'System',
+                'creator_name' => $opname->creator->name ?? 'Sistem',
                 'completer_name' => $opname->completer?->name,
                 'counted_at' => $opname->counted_at?->toISOString(),
                 'completed_at' => $opname->completed_at?->toISOString(),
@@ -259,17 +269,17 @@ class StockOpnameController extends Controller
         ]);
     }
 
-    public function complete(Request $request, StockOpname $opname, InventoryService $inventory): RedirectResponse
+    public function complete(Request $request, StockOpname $opname, InventoryService $inventory, AuditLogger $audit): RedirectResponse
     {
         Gate::authorize(Permission::InventoryManage->value);
 
-        DB::transaction(function () use ($request, $opname, $inventory): void {
+        DB::transaction(function () use ($request, $opname, $inventory, $audit): void {
             /** @var StockOpname $locked */
             $locked = StockOpname::query()->with(['outlet', 'items.product', 'items.variant'])->lockForUpdate()->findOrFail($opname->id);
 
             if ($locked->status !== StockOpnameStatus::Draft) {
                 throw ValidationException::withMessages([
-                    'opname' => 'Only draft stock opnames can be completed.',
+                    'opname' => 'Hanya stok opname berstatus draf yang dapat diselesaikan.',
                 ]);
             }
 
@@ -296,31 +306,47 @@ class StockOpnameController extends Controller
                 'completed_at' => now(),
                 'completed_by' => $request->user()?->id,
             ]);
+
+            $audit->log(
+                action: 'opname.completed',
+                description: "Menyelesaikan stok opname {$locked->code}.",
+                entity: $locked,
+                oldValues: ['status' => StockOpnameStatus::Draft->value],
+                newValues: ['status' => StockOpnameStatus::Completed->value],
+            );
         });
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => "Stock opname {$opname->code} completed.",
+            'message' => "Stok opname {$opname->code} selesai.",
         ]);
 
         return to_route('inventory.opnames.show', $opname);
     }
 
-    public function cancel(StockOpname $opname): RedirectResponse
+    public function cancel(StockOpname $opname, AuditLogger $audit): RedirectResponse
     {
         Gate::authorize(Permission::InventoryManage->value);
 
         if ($opname->status !== StockOpnameStatus::Draft) {
             throw ValidationException::withMessages([
-                'opname' => 'Only draft stock opnames can be cancelled.',
+                'opname' => 'Hanya stok opname berstatus draf yang dapat dibatalkan.',
             ]);
         }
 
         $opname->update(['status' => StockOpnameStatus::Cancelled]);
 
+        $audit->log(
+            action: 'opname.cancelled',
+            description: "Membatalkan draf stok opname {$opname->code}.",
+            entity: $opname,
+            oldValues: ['status' => StockOpnameStatus::Draft->value],
+            newValues: ['status' => StockOpnameStatus::Cancelled->value],
+        );
+
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => "Stock opname {$opname->code} cancelled.",
+            'message' => "Stok opname {$opname->code} dibatalkan.",
         ]);
 
         return to_route('inventory.opnames.show', $opname);

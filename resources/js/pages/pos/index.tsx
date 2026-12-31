@@ -381,7 +381,6 @@ export default function PosIndex({
                 discount_value:
                     discountType === 'none' ? 0 : Number(discountValue) || 0,
                 apply_tax: applyTax,
-                tax_rate: business.tax_rate,
                 payment_method: paymentMethod,
                 payment_reference:
                     paymentMethod === 'bank_transfer' ? paymentReference : null,
@@ -397,7 +396,7 @@ export default function PosIndex({
                     setCheckoutError(
                         typeof firstError === 'string'
                             ? firstError
-                            : 'Checkout could not be completed.',
+                            : 'Transaksi tidak dapat diselesaikan.',
                     );
                     setConfirmOpen(false);
                 },
@@ -443,7 +442,7 @@ export default function PosIndex({
             <div className="flex items-center justify-between border-b border-border px-4 py-3">
                 <div className="flex items-center gap-2">
                     <ShoppingCart className="size-4 text-foreground" />
-                    <h2 className="text-sm font-semibold">Current order</h2>
+                    <h2 className="text-sm font-semibold">Pesanan saat ini</h2>
                     {totals.itemsCount > 0 && (
                         <Badge
                             variant="secondary"
@@ -459,7 +458,7 @@ export default function PosIndex({
                         onClick={() => setCart([])}
                         className="text-xs text-muted-foreground hover:text-destructive-foreground"
                     >
-                        Clear
+                        Kosongkan
                     </button>
                 )}
             </div>
@@ -472,7 +471,7 @@ export default function PosIndex({
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="walk-in">
-                                Walk-in Customer
+                                Pelanggan Umum
                             </SelectItem>
                             {customers.map((customer) => (
                                 <SelectItem
@@ -494,7 +493,7 @@ export default function PosIndex({
                             size="icon"
                             className="size-9 shrink-0"
                             onClick={() => setCustomerModalOpen(true)}
-                            aria-label="Add new customer"
+                            aria-label="Tambah pelanggan baru"
                         >
                             <UserPlus className="size-4" />
                         </Button>
@@ -507,10 +506,10 @@ export default function PosIndex({
                     <div className="flex h-full min-h-40 flex-col items-center justify-center text-center">
                         <ShoppingCart className="mb-2 size-6 text-muted-foreground/50" />
                         <p className="text-sm font-medium text-foreground">
-                            Cart is empty
+                            Keranjang kosong
                         </p>
                         <p className="mt-0.5 text-xs text-muted-foreground">
-                            Tap a product or scan a barcode to begin.
+                            Pilih produk atau pindai barcode untuk memulai.
                         </p>
                     </div>
                 ) : (
@@ -545,7 +544,7 @@ export default function PosIndex({
                                                     item.quantity - 1,
                                                 )
                                             }
-                                            aria-label={`Decrease quantity of ${item.name}`}
+                                            aria-label={`Kurangi jumlah ${item.name}`}
                                         >
                                             <Minus className="size-3" />
                                         </Button>
@@ -567,7 +566,7 @@ export default function PosIndex({
                                                     item.quantity + 1,
                                                 )
                                             }
-                                            aria-label={`Increase quantity of ${item.name}`}
+                                            aria-label={`Tambah jumlah ${item.name}`}
                                         >
                                             <Plus className="size-3" />
                                         </Button>
@@ -579,7 +578,7 @@ export default function PosIndex({
                                             onClick={() =>
                                                 updateQuantity(item.key, 0)
                                             }
-                                            aria-label={`Remove ${item.name}`}
+                                            aria-label={`Hapus ${item.name}`}
                                         >
                                             <Trash2 className="size-3.5" />
                                         </Button>
@@ -623,10 +622,10 @@ export default function PosIndex({
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="none">No discount</SelectItem>
-                            <SelectItem value="percent">Discount %</SelectItem>
+                            <SelectItem value="none">Tanpa diskon</SelectItem>
+                            <SelectItem value="percent">Diskon %</SelectItem>
                             <SelectItem value="fixed">
-                                Discount ({business.currency})
+                                Diskon ({business.currency})
                             </SelectItem>
                         </SelectContent>
                     </Select>
@@ -659,7 +658,7 @@ export default function PosIndex({
                                 htmlFor="pos-apply-tax"
                                 className="cursor-pointer text-xs font-normal text-muted-foreground"
                             >
-                                Tax {business.tax_rate}%
+                                Pajak {business.tax_rate}%
                             </Label>
                         </div>
                     )}
@@ -678,7 +677,7 @@ export default function PosIndex({
                             htmlFor="pos-apply-tax-2"
                             className="cursor-pointer text-xs font-normal text-muted-foreground"
                         >
-                            Apply tax ({business.tax_rate}%)
+                            Terapkan pajak ({business.tax_rate}%)
                         </Label>
                     </div>
                 )}
@@ -695,7 +694,7 @@ export default function PosIndex({
                     </div>
                     {totals.discountCents > 0 && (
                         <div className="flex justify-between text-muted-foreground">
-                            <span>Discount</span>
+                            <span>Diskon</span>
                             <span className="tabular-nums">
                                 -
                                 {formatCurrency(
@@ -707,7 +706,7 @@ export default function PosIndex({
                     )}
                     {totals.taxCents > 0 && (
                         <div className="flex justify-between text-muted-foreground">
-                            <span>Tax ({totals.taxRate}%)</span>
+                            <span>Pajak ({totals.taxRate}%)</span>
                             <span className="tabular-nums">
                                 {formatCurrency(
                                     fromCents(totals.taxCents),
@@ -717,7 +716,7 @@ export default function PosIndex({
                         </div>
                     )}
                     <div className="flex justify-between border-t border-border pt-2 text-base font-semibold text-foreground">
-                        <span>Grand total</span>
+                        <span>Total akhir</span>
                         <span
                             className="tabular-nums"
                             data-test="pos-grand-total"
@@ -760,7 +759,7 @@ export default function PosIndex({
                                 htmlFor="pos-cash-received"
                                 className="text-xs text-muted-foreground"
                             >
-                                Cash received
+                                Uang diterima
                             </Label>
                             <Input
                                 id="pos-cash-received"
@@ -785,7 +784,7 @@ export default function PosIndex({
                                         className="rounded-md border border-border bg-card px-2 py-1 text-[11px] font-medium text-muted-foreground tabular-nums hover:border-foreground/40 hover:text-foreground"
                                     >
                                         {amount === exactAmount
-                                            ? 'Exact'
+                                            ? 'Uang pas'
                                             : formatCurrency(
                                                   amount,
                                                   business.currency,
@@ -796,7 +795,7 @@ export default function PosIndex({
                         )}
                         <div className="flex justify-between text-xs font-medium">
                             <span className="text-muted-foreground">
-                                Change
+                                Kembalian
                             </span>
                             <span
                                 className={cn(
@@ -819,7 +818,7 @@ export default function PosIndex({
                             htmlFor="pos-transfer-ref"
                             className="text-xs text-muted-foreground"
                         >
-                            Bank / transfer reference
+                            Referensi bank / transfer
                         </Label>
                         <Input
                             id="pos-transfer-ref"
@@ -827,7 +826,7 @@ export default function PosIndex({
                             onChange={(event) =>
                                 setPaymentReference(event.target.value)
                             }
-                            placeholder="e.g. BCA #882104"
+                            placeholder="cth. BCA #882104"
                             className="h-9 bg-card text-sm"
                         />
                     </div>
@@ -841,7 +840,7 @@ export default function PosIndex({
                     onClick={() => setConfirmOpen(true)}
                     data-test="pos-charge-button"
                 >
-                    Charge{' '}
+                    Bayar{' '}
                     {formatCurrency(
                         fromCents(totals.grandTotalCents),
                         business.currency,
@@ -853,14 +852,16 @@ export default function PosIndex({
 
     return (
         <>
-            <Head title="Point of Sale" />
+            <Head title="Kasir (POS)" />
             <div className="flex h-svh flex-col overflow-hidden bg-background text-foreground">
                 <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4">
                     <div className="flex min-w-0 items-center gap-3">
                         <Button variant="ghost" size="sm" asChild>
                             <Link href={dashboard()}>
                                 <ArrowLeft className="size-4" />
-                                <span className="hidden sm:inline">Back</span>
+                                <span className="hidden sm:inline">
+                                    Kembali
+                                </span>
                             </Link>
                         </Button>
                         <div className="hidden h-5 w-px bg-border sm:block" />
@@ -883,7 +884,7 @@ export default function PosIndex({
                                 onValueChange={handleOutletSwitch}
                             >
                                 <SelectTrigger className="h-8 w-36 text-xs sm:w-48">
-                                    <SelectValue placeholder="Select outlet" />
+                                    <SelectValue placeholder="Pilih outlet" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {outlets.map((outlet) => (
@@ -905,7 +906,7 @@ export default function PosIndex({
                         >
                             <Link href={salesIndex.url()}>
                                 <Receipt className="size-3.5" />
-                                Sales
+                                Penjualan
                             </Link>
                         </Button>
                     </div>
@@ -922,7 +923,7 @@ export default function PosIndex({
                                         setSearch(event.target.value)
                                     }
                                     onKeyDown={handleSearchKeyDown}
-                                    placeholder="Search product name, SKU, or scan barcode (Enter to add)..."
+                                    placeholder="Cari nama produk, SKU, atau pindai barcode (Enter untuk tambah)..."
                                     className="h-10 bg-card pr-9 pl-9"
                                     autoFocus
                                 />
@@ -948,7 +949,7 @@ export default function PosIndex({
                                             : 'border-border bg-card text-muted-foreground hover:text-foreground',
                                     )}
                                 >
-                                    All items
+                                    Semua barang
                                 </button>
                                 {categories.map((category) => (
                                     <button
@@ -978,10 +979,10 @@ export default function PosIndex({
                                 <div className="flex h-full min-h-60 flex-col items-center justify-center rounded-lg border border-dashed border-border bg-card p-8 text-center">
                                     <Package className="mb-2 size-6 text-muted-foreground/60" />
                                     <p className="text-sm font-medium">
-                                        No products found
+                                        Produk tidak ditemukan
                                     </p>
                                     <p className="mt-0.5 text-xs text-muted-foreground">
-                                        Try another search term or category.
+                                        Coba kata kunci atau kategori lain.
                                     </p>
                                 </div>
                             ) : (
@@ -1028,7 +1029,7 @@ export default function PosIndex({
                                                                 product.variants
                                                                     .length
                                                             }{' '}
-                                                            options
+                                                            opsi
                                                         </Badge>
                                                     ) : (
                                                         product.stock !==
@@ -1043,7 +1044,7 @@ export default function PosIndex({
                                                                 )}
                                                             >
                                                                 {product.stock}{' '}
-                                                                left
+                                                                tersisa
                                                             </span>
                                                         )
                                                     )}
@@ -1054,7 +1055,7 @@ export default function PosIndex({
                                                     </p>
                                                     <p className="text-sm font-semibold text-foreground tabular-nums">
                                                         {product.has_variants
-                                                            ? `From ${formatCurrency(
+                                                            ? `Mulai ${formatCurrency(
                                                                   Math.min(
                                                                       ...product.variants.map(
                                                                           (v) =>
@@ -1091,10 +1092,7 @@ export default function PosIndex({
                     >
                         <span className="flex items-center gap-2">
                             <ShoppingCart className="size-4" />
-                            <span>
-                                {totals.itemsCount}{' '}
-                                {totals.itemsCount === 1 ? 'item' : 'items'}
-                            </span>
+                            <span>{totals.itemsCount} barang</span>
                         </span>
                         <span className="font-semibold tabular-nums">
                             {formatCurrency(
@@ -1109,7 +1107,7 @@ export default function PosIndex({
             <Sheet open={mobileCartOpen} onOpenChange={setMobileCartOpen}>
                 <SheetContent side="right" className="w-full p-0 sm:max-w-md">
                     <SheetHeader className="sr-only">
-                        <SheetTitle>Shopping cart</SheetTitle>
+                        <SheetTitle>Keranjang belanja</SheetTitle>
                     </SheetHeader>
                     {cartContent}
                 </SheetContent>
@@ -1128,7 +1126,7 @@ export default function PosIndex({
                     <DialogHeader>
                         <DialogTitle>{variantProduct?.name}</DialogTitle>
                         <DialogDescription>
-                            Select a variant to add to the cart.
+                            Pilih varian untuk ditambahkan ke keranjang.
                         </DialogDescription>
                     </DialogHeader>
                     <div className="grid gap-2">
@@ -1158,7 +1156,7 @@ export default function PosIndex({
                                         <p className="font-mono text-xs text-muted-foreground">
                                             {variant.sku}
                                             {variant.stock !== null
-                                                ? ` · ${variant.stock} in stock`
+                                                ? ` · ${variant.stock} tersedia`
                                                 : ''}
                                         </p>
                                     </div>
@@ -1181,17 +1179,18 @@ export default function PosIndex({
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
                             <CheckCircle2 className="size-5 text-foreground" />
-                            Confirm checkout
+                            Konfirmasi pembayaran
                         </DialogTitle>
                         <DialogDescription>
-                            Verify payment details before completing this sale.
+                            Periksa detail pembayaran sebelum menyelesaikan
+                            transaksi ini.
                         </DialogDescription>
                     </DialogHeader>
                     <div className="space-y-3 text-sm">
                         <div className="space-y-1.5 rounded-lg border border-border bg-muted/30 p-3">
                             <div className="flex justify-between">
                                 <span className="text-muted-foreground">
-                                    Items
+                                    Jumlah barang
                                 </span>
                                 <span className="tabular-nums">
                                     {totals.itemsCount}
@@ -1199,7 +1198,7 @@ export default function PosIndex({
                             </div>
                             <div className="flex justify-between">
                                 <span className="text-muted-foreground">
-                                    Grand total
+                                    Total akhir
                                 </span>
                                 <span className="font-semibold tabular-nums">
                                     {formatCurrency(
@@ -1210,18 +1209,18 @@ export default function PosIndex({
                             </div>
                             <div className="flex justify-between">
                                 <span className="text-muted-foreground">
-                                    Payment method
+                                    Metode pembayaran
                                 </span>
                                 <span className="font-medium">
                                     {paymentMethod === 'cash'
-                                        ? 'Cash'
-                                        : 'Bank Transfer'}
+                                        ? 'Tunai'
+                                        : 'Transfer Bank'}
                                 </span>
                             </div>
                             {paymentMethod === 'cash' && (
                                 <div className="flex justify-between">
                                     <span className="text-muted-foreground">
-                                        Change due
+                                        Kembalian
                                     </span>
                                     <span className="font-semibold text-emerald-700 tabular-nums dark:text-emerald-400">
                                         {formatCurrency(
@@ -1234,7 +1233,7 @@ export default function PosIndex({
                         </div>
                         <div className="grid gap-1.5">
                             <Label htmlFor="checkout-notes">
-                                Receipt note (optional)
+                                Catatan struk (opsional)
                             </Label>
                             <Textarea
                                 id="checkout-notes"
@@ -1243,7 +1242,7 @@ export default function PosIndex({
                                     setNotes(event.target.value)
                                 }
                                 rows={2}
-                                placeholder="Thank you note or order reference..."
+                                placeholder="Catatan terima kasih atau nomor pesanan..."
                             />
                         </div>
                     </div>
@@ -1254,7 +1253,7 @@ export default function PosIndex({
                             onClick={() => setConfirmOpen(false)}
                             disabled={processingCheckout}
                         >
-                            Back
+                            Kembali
                         </Button>
                         <Button
                             type="button"
@@ -1263,7 +1262,7 @@ export default function PosIndex({
                             data-test="pos-confirm-checkout-button"
                         >
                             {processingCheckout && <Spinner />}
-                            Complete sale
+                            Selesaikan transaksi
                         </Button>
                     </DialogFooter>
                 </DialogContent>
@@ -1276,14 +1275,15 @@ export default function PosIndex({
             >
                 <DialogContent className="sm:max-w-sm">
                     <DialogHeader>
-                        <DialogTitle>Quick add customer</DialogTitle>
+                        <DialogTitle>Tambah pelanggan cepat</DialogTitle>
                         <DialogDescription>
-                            Add a customer without clearing your active cart.
+                            Tambahkan pelanggan tanpa mengosongkan keranjang
+                            saat ini.
                         </DialogDescription>
                     </DialogHeader>
                     <form onSubmit={handleCreateCustomer} className="space-y-3">
                         <div className="grid gap-1.5">
-                            <Label htmlFor="quick-cust-name">Name</Label>
+                            <Label htmlFor="quick-cust-name">Nama</Label>
                             <Input
                                 id="quick-cust-name"
                                 value={customerForm.data.name}
@@ -1298,7 +1298,7 @@ export default function PosIndex({
                             <InputError message={customerForm.errors.name} />
                         </div>
                         <div className="grid gap-1.5">
-                            <Label htmlFor="quick-cust-phone">Phone</Label>
+                            <Label htmlFor="quick-cust-phone">Telepon</Label>
                             <Input
                                 id="quick-cust-phone"
                                 value={customerForm.data.phone}
@@ -1330,14 +1330,14 @@ export default function PosIndex({
                                 variant="outline"
                                 onClick={() => setCustomerModalOpen(false)}
                             >
-                                Cancel
+                                Batal
                             </Button>
                             <Button
                                 type="submit"
                                 disabled={customerForm.processing}
                             >
                                 {customerForm.processing && <Spinner />}
-                                Save
+                                Simpan
                             </Button>
                         </DialogFooter>
                     </form>

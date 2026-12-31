@@ -39,14 +39,14 @@ type DashboardProps = {
         onboardingCompletedAt: string | null;
     };
     stats: {
-        todayRevenue: number;
-        todayTransactions: number;
+        todayRevenue: number | null;
+        todayTransactions: number | null;
         activeProductsCount: number;
         lowStockCount: number;
         outletsCount: number;
         activeOutletsCount: number;
-        membersCount: number;
-        activeMembersCount: number;
+        membersCount: number | null;
+        activeMembersCount: number | null;
         roleLabel: string;
         roleStatus: MembershipStatusValue;
         grantedPermissionsCount: number;
@@ -106,7 +106,7 @@ export default function Dashboard({
             <Head title="Dashboard" />
             <div className="flex flex-1 flex-col gap-6 px-4 py-6 md:px-6">
                 <PageHeader
-                    title={`Welcome back, ${auth.user.name.split(' ')[0]}`}
+                    title={`Selamat datang kembali, ${auth.user.name.split(' ')[0]}`}
                     description={`${business.name} · ${business.businessTypeLabel}${business.city ? ` · ${business.city}` : ''} · ${business.currency}`}
                     meta={
                         tenant.role && tenant.roleLabel ? (
@@ -121,7 +121,7 @@ export default function Dashboard({
                             {hasPermission(permissions, 'products.view') && (
                                 <Button variant="outline" size="sm" asChild>
                                     <Link href={productsIndex.url()}>
-                                        Products
+                                        Produk
                                     </Link>
                                 </Button>
                             )}
@@ -129,7 +129,7 @@ export default function Dashboard({
                                 <Button size="sm" asChild>
                                     <Link href={posIndex.url()}>
                                         <Calculator className="size-3.5" />
-                                        Open POS
+                                        Buka Kasir
                                     </Link>
                                 </Button>
                             )}
@@ -138,43 +138,55 @@ export default function Dashboard({
                 />
 
                 <section
-                    aria-label="Business metrics"
+                    aria-label="Metrik bisnis"
                     className="grid grid-cols-2 divide-y divide-border rounded-lg border border-border bg-card lg:grid-cols-4 lg:divide-x lg:divide-y-0"
                 >
                     <div className="space-y-1 p-4 sm:p-5">
-                        <p className="text-xs font-medium text-muted-foreground">
-                            Today's sales
-                        </p>
-                        <p className="text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">
-                            {formatCurrency(
-                                stats.todayRevenue,
-                                business.currency,
-                            )}
-                        </p>
-                        <p className="text-xs text-muted-foreground tabular-nums">
-                            {stats.todayTransactions} completed{' '}
-                            {stats.todayTransactions === 1
-                                ? 'transaction'
-                                : 'transactions'}
-                        </p>
+                        {stats.todayRevenue !== null ? (
+                            <>
+                                <p className="text-xs font-medium text-muted-foreground">
+                                    Penjualan hari ini
+                                </p>
+                                <p className="text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">
+                                    {formatCurrency(
+                                        stats.todayRevenue,
+                                        business.currency,
+                                    )}
+                                </p>
+                                <p className="text-xs text-muted-foreground tabular-nums">
+                                    {stats.todayTransactions ?? 0} transaksi
+                                    selesai
+                                </p>
+                            </>
+                        ) : (
+                            <>
+                                <p className="text-xs font-medium text-muted-foreground">
+                                    Akses Anda
+                                </p>
+                                <p className="text-xl font-semibold tracking-tight sm:text-2xl">
+                                    {stats.roleLabel}
+                                </p>
+                                <p className="text-xs text-muted-foreground tabular-nums">
+                                    {stats.grantedPermissionsCount} izin
+                                    diberikan
+                                </p>
+                            </>
+                        )}
                     </div>
                     <div className="space-y-1 border-l border-border p-4 sm:p-5 lg:border-l-0">
                         <p className="text-xs font-medium text-muted-foreground">
-                            Active products
+                            Produk aktif
                         </p>
                         <p className="text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">
                             {stats.activeProductsCount}
                         </p>
                         <p className="text-xs text-muted-foreground tabular-nums">
-                            {stats.activeOutletsCount} active{' '}
-                            {stats.activeOutletsCount === 1
-                                ? 'outlet'
-                                : 'outlets'}
+                            {stats.activeOutletsCount} outlet aktif
                         </p>
                     </div>
                     <div className="space-y-1 p-4 sm:p-5">
                         <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                            Low-stock items
+                            Stok menipis
                             {stats.lowStockCount > 0 && (
                                 <AlertTriangle className="size-3.5 text-amber-600 dark:text-amber-400" />
                             )}
@@ -188,117 +200,134 @@ export default function Dashboard({
                             })}
                             className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
                         >
-                            Review stock
+                            Periksa stok
                             <ArrowRight className="size-3" />
                         </Link>
                     </div>
                     <div className="space-y-1 border-l border-border p-4 sm:p-5 lg:border-l-0">
-                        <p className="text-xs font-medium text-muted-foreground">
-                            Team members
-                        </p>
-                        <p className="text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">
-                            {stats.activeMembersCount}
-                        </p>
-                        <p className="text-xs text-muted-foreground tabular-nums">
-                            {stats.roleLabel} · {stats.grantedPermissionsCount}{' '}
-                            permissions
-                        </p>
+                        {stats.activeMembersCount !== null ? (
+                            <>
+                                <p className="text-xs font-medium text-muted-foreground">
+                                    Anggota tim
+                                </p>
+                                <p className="text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">
+                                    {stats.activeMembersCount}
+                                </p>
+                                <p className="text-xs text-muted-foreground tabular-nums">
+                                    {stats.roleLabel} ·{' '}
+                                    {stats.grantedPermissionsCount} izin
+                                </p>
+                            </>
+                        ) : (
+                            <>
+                                <p className="text-xs font-medium text-muted-foreground">
+                                    Outlet aktif
+                                </p>
+                                <p className="text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">
+                                    {stats.activeOutletsCount}
+                                </p>
+                                <p className="text-xs text-muted-foreground tabular-nums">
+                                    {stats.outletsCount} total lokasi
+                                </p>
+                            </>
+                        )}
                     </div>
                 </section>
 
                 <div className="grid gap-6 lg:grid-cols-12">
                     <div className="space-y-6 lg:col-span-7">
-                        <section className="rounded-lg border border-border bg-card">
-                            <div className="flex items-center justify-between border-b border-border px-5 py-4">
-                                <div>
-                                    <h2 className="text-sm font-semibold text-foreground">
-                                        Recent sales
-                                    </h2>
-                                    <p className="text-xs text-muted-foreground">
-                                        Latest completed POS transactions in{' '}
-                                        {business.name}.
-                                    </p>
-                                </div>
-                                {hasPermission(permissions, 'sales.view') && (
+                        {hasPermission(permissions, 'sales.view') && (
+                            <section className="rounded-lg border border-border bg-card">
+                                <div className="flex items-center justify-between border-b border-border px-5 py-4">
+                                    <div>
+                                        <h2 className="text-sm font-semibold text-foreground">
+                                            Penjualan terbaru
+                                        </h2>
+                                        <p className="text-xs text-muted-foreground">
+                                            Transaksi kasir terbaru yang selesai
+                                            di {business.name}.
+                                        </p>
+                                    </div>
                                     <Link
                                         href={salesIndex.url()}
                                         className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
                                     >
-                                        View all
+                                        Lihat semua
                                         <ArrowRight className="size-3" />
                                     </Link>
-                                )}
-                            </div>
-                            {recentSales.length === 0 ? (
-                                <div className="flex flex-col items-center justify-center px-5 py-10 text-center">
-                                    <Receipt className="mb-2 size-5 text-muted-foreground/60" />
-                                    <p className="text-sm font-medium text-foreground">
-                                        No sales yet
-                                    </p>
-                                    <p className="mt-0.5 text-xs text-muted-foreground">
-                                        Open the POS register to ring up your
-                                        first transaction.
-                                    </p>
-                                    {hasPermission(
-                                        permissions,
-                                        'pos.operate',
-                                    ) && (
-                                        <Button
-                                            size="sm"
-                                            variant="outline"
-                                            className="mt-4"
-                                            asChild
-                                        >
-                                            <Link href={posIndex.url()}>
-                                                Open POS
-                                            </Link>
-                                        </Button>
-                                    )}
                                 </div>
-                            ) : (
-                                <ul className="divide-y divide-border">
-                                    {recentSales.map((sale) => (
-                                        <li key={sale.id}>
-                                            <Link
-                                                href={showSale.url({
-                                                    sale: sale.id,
-                                                })}
-                                                className="flex items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-muted/40"
+                                {recentSales.length === 0 ? (
+                                    <div className="flex flex-col items-center justify-center px-5 py-10 text-center">
+                                        <Receipt className="mb-2 size-5 text-muted-foreground/60" />
+                                        <p className="text-sm font-medium text-foreground">
+                                            Belum ada penjualan
+                                        </p>
+                                        <p className="mt-0.5 text-xs text-muted-foreground">
+                                            Buka halaman Kasir (POS) untuk
+                                            mencatat transaksi pertama Anda.
+                                        </p>
+                                        {hasPermission(
+                                            permissions,
+                                            'pos.operate',
+                                        ) && (
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                className="mt-4"
+                                                asChild
                                             >
-                                                <div className="min-w-0">
-                                                    <p className="truncate font-mono text-xs font-medium text-foreground">
-                                                        {sale.invoiceNumber}
-                                                    </p>
-                                                    <p className="truncate text-xs text-muted-foreground">
-                                                        {sale.customerName} ·{' '}
-                                                        {sale.outletName} ·{' '}
-                                                        {
-                                                            sale.paymentMethodLabel
-                                                        }
-                                                    </p>
-                                                </div>
-                                                <span className="shrink-0 text-sm font-semibold text-foreground tabular-nums">
-                                                    {formatCurrency(
-                                                        sale.grandTotal,
-                                                        business.currency,
-                                                    )}
-                                                </span>
-                                            </Link>
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
-                        </section>
+                                                <Link href={posIndex.url()}>
+                                                    Buka Kasir
+                                                </Link>
+                                            </Button>
+                                        )}
+                                    </div>
+                                ) : (
+                                    <ul className="divide-y divide-border">
+                                        {recentSales.map((sale) => (
+                                            <li key={sale.id}>
+                                                <Link
+                                                    href={showSale.url({
+                                                        sale: sale.id,
+                                                    })}
+                                                    className="flex items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-muted/40"
+                                                >
+                                                    <div className="min-w-0">
+                                                        <p className="truncate font-mono text-xs font-medium text-foreground">
+                                                            {sale.invoiceNumber}
+                                                        </p>
+                                                        <p className="truncate text-xs text-muted-foreground">
+                                                            {sale.customerName}{' '}
+                                                            · {sale.outletName}{' '}
+                                                            ·{' '}
+                                                            {
+                                                                sale.paymentMethodLabel
+                                                            }
+                                                        </p>
+                                                    </div>
+                                                    <span className="shrink-0 text-sm font-semibold text-foreground tabular-nums">
+                                                        {formatCurrency(
+                                                            sale.grandTotal,
+                                                            business.currency,
+                                                        )}
+                                                    </span>
+                                                </Link>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                            </section>
+                        )}
 
                         <section className="rounded-lg border border-border bg-card">
                             <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
                                 <div>
                                     <h2 className="text-sm font-semibold text-foreground">
-                                        Workspace checklist
+                                        Daftar persiapan ruang kerja
                                     </h2>
                                     <p className="text-xs text-muted-foreground">
-                                        Essential setup milestones for daily
-                                        operations.
+                                        Langkah penting untuk menyiapkan
+                                        operasional harian bisnis Anda.
                                     </p>
                                 </div>
                                 <span className="text-xs font-medium text-muted-foreground tabular-nums">
@@ -349,14 +378,14 @@ export default function Dashboard({
                         <section className="rounded-lg border border-border bg-card">
                             <div className="flex items-center justify-between border-b border-border px-5 py-4">
                                 <h2 className="text-sm font-semibold text-foreground">
-                                    Outlets
+                                    Outlet
                                 </h2>
                                 {hasPermission(permissions, 'outlets.view') && (
                                     <Link
                                         href={outletsIndex.url()}
                                         className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
                                     >
-                                        Manage
+                                        Kelola
                                         <ArrowRight className="size-3" />
                                     </Link>
                                 )}
@@ -377,7 +406,7 @@ export default function Dashboard({
                                                         variant="secondary"
                                                         className="px-1.5 py-0 text-[10px]"
                                                     >
-                                                        Primary
+                                                        Utama
                                                     </Badge>
                                                 )}
                                             </div>
@@ -396,43 +425,43 @@ export default function Dashboard({
                             </ul>
                         </section>
 
-                        <section className="rounded-lg border border-border bg-card">
-                            <div className="flex items-center justify-between border-b border-border px-5 py-4">
-                                <h2 className="text-sm font-semibold text-foreground">
-                                    Team
-                                </h2>
-                                {hasPermission(permissions, 'team.view') && (
+                        {hasPermission(permissions, 'team.view') && (
+                            <section className="rounded-lg border border-border bg-card">
+                                <div className="flex items-center justify-between border-b border-border px-5 py-4">
+                                    <h2 className="text-sm font-semibold text-foreground">
+                                        Tim
+                                    </h2>
                                     <Link
                                         href={teamIndex.url()}
                                         className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
                                     >
-                                        Manage
+                                        Kelola
                                         <ArrowRight className="size-3" />
                                     </Link>
-                                )}
-                            </div>
-                            <ul className="divide-y divide-border">
-                                {recentMembers.map((member) => (
-                                    <li
-                                        key={member.id}
-                                        className="flex items-center justify-between gap-3 px-5 py-3"
-                                    >
-                                        <div className="min-w-0">
-                                            <p className="truncate text-sm font-medium text-foreground">
-                                                {member.name}
-                                            </p>
-                                            <p className="truncate text-xs text-muted-foreground">
-                                                {member.email}
-                                            </p>
-                                        </div>
-                                        <RoleBadge
-                                            role={member.role}
-                                            label={member.roleLabel}
-                                        />
-                                    </li>
-                                ))}
-                            </ul>
-                        </section>
+                                </div>
+                                <ul className="divide-y divide-border">
+                                    {recentMembers.map((member) => (
+                                        <li
+                                            key={member.id}
+                                            className="flex items-center justify-between gap-3 px-5 py-3"
+                                        >
+                                            <div className="min-w-0">
+                                                <p className="truncate text-sm font-medium text-foreground">
+                                                    {member.name}
+                                                </p>
+                                                <p className="truncate text-xs text-muted-foreground">
+                                                    {member.email}
+                                                </p>
+                                            </div>
+                                            <RoleBadge
+                                                role={member.role}
+                                                label={member.roleLabel}
+                                            />
+                                        </li>
+                                    ))}
+                                </ul>
+                            </section>
+                        )}
                     </div>
                 </div>
             </div>

@@ -227,11 +227,11 @@ export default function TeamIndex({
 
     return (
         <>
-            <Head title="Team" />
+            <Head title="Tim" />
             <div className="flex flex-1 flex-col gap-6 px-4 py-6 md:px-6">
                 <PageHeader
-                    title="Team"
-                    description={`Manage members, roles, and access status for ${businessName}.`}
+                    title="Tim"
+                    description={`Kelola anggota, peran, dan status akses untuk ${businessName}.`}
                     actions={
                         canManage && assignableRoles.length > 0 ? (
                             <Button
@@ -240,7 +240,7 @@ export default function TeamIndex({
                                 data-test="add-member-button"
                             >
                                 <UserPlus className="size-4" />
-                                Add member
+                                Tambah anggota
                             </Button>
                         ) : undefined
                     }
@@ -249,20 +249,20 @@ export default function TeamIndex({
                 <div className="grid grid-cols-3 divide-x divide-border rounded-lg border border-border bg-card">
                     <div className="p-4">
                         <p className="text-xs text-muted-foreground">
-                            Total members
+                            Total anggota
                         </p>
                         <p className="mt-0.5 text-xl font-semibold tabular-nums">
                             {summary.total}
                         </p>
                     </div>
                     <div className="p-4">
-                        <p className="text-xs text-muted-foreground">Active</p>
+                        <p className="text-xs text-muted-foreground">Aktif</p>
                         <p className="mt-0.5 text-xl font-semibold tabular-nums">
                             {summary.active}
                         </p>
                     </div>
                     <div className="p-4">
-                        <p className="text-xs text-muted-foreground">Owners</p>
+                        <p className="text-xs text-muted-foreground">Pemilik</p>
                         <p className="mt-0.5 text-xl font-semibold tabular-nums">
                             {summary.owners}
                         </p>
@@ -281,7 +281,7 @@ export default function TeamIndex({
                                     : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                             )}
                         >
-                            All roles
+                            Semua peran
                         </button>
                         {allRoles.map((role) => (
                             <button
@@ -313,13 +313,13 @@ export default function TeamIndex({
                                 onChange={(event) =>
                                     setSearchValue(event.target.value)
                                 }
-                                placeholder="Search name or email..."
+                                placeholder="Cari nama atau email..."
                                 className="h-9 pl-8 text-sm"
-                                aria-label="Search team members"
+                                aria-label="Cari anggota tim"
                             />
                         </div>
                         <Button type="submit" variant="outline" size="sm">
-                            Search
+                            Cari
                         </Button>
                     </form>
                 </div>
@@ -332,13 +332,13 @@ export default function TeamIndex({
                             icon={Users}
                             title={
                                 hasActiveFilter
-                                    ? 'No matching team members'
-                                    : 'No team members yet'
+                                    ? 'Anggota tim tidak ditemukan'
+                                    : 'Belum ada anggota tim'
                             }
                             description={
                                 hasActiveFilter
-                                    ? 'Try clearing your search or selecting another role filter.'
-                                    : 'Add managers, cashiers, or staff to collaborate in this workspace.'
+                                    ? 'Coba hapus kata kunci pencarian atau pilih filter peran lain.'
+                                    : 'Tambahkan manajer, kasir, atau staf untuk berkolaborasi di ruang kerja ini.'
                             }
                             className="rounded-none border-0"
                             action={
@@ -354,7 +354,7 @@ export default function TeamIndex({
                                             });
                                         }}
                                     >
-                                        Clear filters
+                                        Hapus filter
                                     </Button>
                                 ) : undefined
                             }
@@ -364,16 +364,16 @@ export default function TeamIndex({
                             <Table>
                                 <TableHeader>
                                     <TableRow className="hover:bg-transparent">
-                                        <TableHead>Member</TableHead>
-                                        <TableHead>Role</TableHead>
+                                        <TableHead>Anggota</TableHead>
+                                        <TableHead>Peran</TableHead>
                                         <TableHead>Status</TableHead>
                                         <TableHead className="hidden md:table-cell">
-                                            Joined
+                                            Bergabung
                                         </TableHead>
                                         {canManage && (
                                             <TableHead className="w-12 text-right">
                                                 <span className="sr-only">
-                                                    Actions
+                                                    Aksi
                                                 </span>
                                             </TableHead>
                                         )}
@@ -390,7 +390,7 @@ export default function TeamIndex({
                                                         </span>
                                                         {member.is_self && (
                                                             <span className="text-[11px] text-muted-foreground">
-                                                                (You)
+                                                                (Anda)
                                                             </span>
                                                         )}
                                                     </div>
@@ -415,7 +415,9 @@ export default function TeamIndex({
                                                 {member.joined_at
                                                     ? new Date(
                                                           member.joined_at,
-                                                      ).toLocaleDateString()
+                                                      ).toLocaleDateString(
+                                                          'id-ID',
+                                                      )
                                                     : '—'}
                                             </TableCell>
                                             {canManage && (
@@ -430,7 +432,7 @@ export default function TeamIndex({
                                                                     variant="ghost"
                                                                     size="icon"
                                                                     className="size-8"
-                                                                    aria-label={`Actions for ${member.name}`}
+                                                                    aria-label={`Aksi untuk ${member.name}`}
                                                                 >
                                                                     <MoreHorizontal className="size-4" />
                                                                 </Button>
@@ -445,8 +447,8 @@ export default function TeamIndex({
                                                                         }
                                                                     >
                                                                         <Pencil className="size-3.5" />
-                                                                        Edit
-                                                                        role
+                                                                        Ubah
+                                                                        peran
                                                                         &amp;
                                                                         status
                                                                     </DropdownMenuItem>
@@ -463,9 +465,9 @@ export default function TeamIndex({
                                                                             }
                                                                         >
                                                                             <Trash2 className="size-3.5" />
-                                                                            Remove
-                                                                            from
-                                                                            business
+                                                                            Keluarkan
+                                                                            dari
+                                                                            bisnis
                                                                         </DropdownMenuItem>
                                                                     </>
                                                                 )}
@@ -487,16 +489,16 @@ export default function TeamIndex({
             <Dialog open={addOpen} onOpenChange={setAddOpen}>
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
-                        <DialogTitle>Add team member</DialogTitle>
+                        <DialogTitle>Tambah anggota tim</DialogTitle>
                         <DialogDescription>
-                            Create a new member account or link an existing UHuy
-                            POS user by email. Existing accounts keep their own
-                            password.
+                            Buat akun anggota baru atau hubungkan pengguna UHuy
+                            POS yang sudah terdaftar melalui email. Akun yang
+                            sudah ada tetap menggunakan kata sandinya sendiri.
                         </DialogDescription>
                     </DialogHeader>
                     <form onSubmit={handleAddSubmit} className="space-y-4">
                         <div className="grid gap-2">
-                            <Label htmlFor="member-email">Email address</Label>
+                            <Label htmlFor="member-email">Alamat email</Label>
                             <Input
                                 id="member-email"
                                 type="email"
@@ -504,7 +506,7 @@ export default function TeamIndex({
                                 onChange={(event) =>
                                     addForm.setData('email', event.target.value)
                                 }
-                                placeholder="colleague@business.com"
+                                placeholder="rekan@bisnis.com"
                                 required
                             />
                             <InputError message={addForm.errors.email} />
@@ -512,9 +514,9 @@ export default function TeamIndex({
 
                         <div className="grid gap-2">
                             <Label htmlFor="member-name">
-                                Full name{' '}
+                                Nama lengkap{' '}
                                 <span className="text-muted-foreground">
-                                    (for new accounts)
+                                    (untuk akun baru)
                                 </span>
                             </Label>
                             <Input
@@ -523,13 +525,13 @@ export default function TeamIndex({
                                 onChange={(event) =>
                                     addForm.setData('name', event.target.value)
                                 }
-                                placeholder="e.g. Andi Saputra"
+                                placeholder="cth. Andi Saputra"
                             />
                             <InputError message={addForm.errors.name} />
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="member-role">Role</Label>
+                            <Label htmlFor="member-role">Peran</Label>
                             <Select
                                 value={addForm.data.role}
                                 onValueChange={(value) =>
@@ -561,12 +563,12 @@ export default function TeamIndex({
 
                         <div className="grid gap-3 rounded-lg border border-border bg-muted/30 p-3">
                             <p className="text-xs text-muted-foreground">
-                                Initial password (required only if this email is
-                                not registered yet)
+                                Kata sandi awal (hanya wajib jika email ini
+                                belum terdaftar)
                             </p>
                             <div className="grid gap-2">
                                 <Label htmlFor="member-password">
-                                    Password
+                                    Kata sandi
                                 </Label>
                                 <PasswordInput
                                     id="member-password"
@@ -583,7 +585,7 @@ export default function TeamIndex({
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="member-password-confirm">
-                                    Confirm password
+                                    Konfirmasi kata sandi
                                 </Label>
                                 <PasswordInput
                                     id="member-password-confirm"
@@ -606,11 +608,11 @@ export default function TeamIndex({
                                 onClick={() => setAddOpen(false)}
                                 disabled={addForm.processing}
                             >
-                                Cancel
+                                Batal
                             </Button>
                             <Button type="submit" disabled={addForm.processing}>
                                 {addForm.processing && <Spinner />}
-                                Add member
+                                Tambah anggota
                             </Button>
                         </DialogFooter>
                     </form>
@@ -627,16 +629,16 @@ export default function TeamIndex({
             >
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
-                        <DialogTitle>Edit member access</DialogTitle>
+                        <DialogTitle>Ubah akses anggota</DialogTitle>
                         <DialogDescription>
                             {editTarget
-                                ? `Update role and status for ${editTarget.name} (${editTarget.email}).`
+                                ? `Perbarui peran dan status untuk ${editTarget.name} (${editTarget.email}).`
                                 : ''}
                         </DialogDescription>
                     </DialogHeader>
                     <form onSubmit={handleEditSubmit} className="space-y-4">
                         <div className="grid gap-2">
-                            <Label htmlFor="edit-member-role">Role</Label>
+                            <Label htmlFor="edit-member-role">Peran</Label>
                             <Select
                                 value={editForm.data.role}
                                 onValueChange={(value) =>
@@ -685,10 +687,10 @@ export default function TeamIndex({
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="active">
-                                        Active
+                                        Aktif
                                     </SelectItem>
                                     <SelectItem value="inactive">
-                                        Inactive
+                                        Nonaktif
                                     </SelectItem>
                                 </SelectContent>
                             </Select>
@@ -702,14 +704,14 @@ export default function TeamIndex({
                                 onClick={() => setEditTarget(null)}
                                 disabled={editForm.processing}
                             >
-                                Cancel
+                                Batal
                             </Button>
                             <Button
                                 type="submit"
                                 disabled={editForm.processing}
                             >
                                 {editForm.processing && <Spinner />}
-                                Save changes
+                                Simpan perubahan
                             </Button>
                         </DialogFooter>
                     </form>
@@ -723,13 +725,13 @@ export default function TeamIndex({
                         setDeleteTarget(null);
                     }
                 }}
-                title="Remove team member"
+                title="Keluarkan anggota tim"
                 description={
                     deleteTarget
-                        ? `Remove ${deleteTarget.name} from ${businessName}? Their access to this business will be revoked immediately.`
+                        ? `Keluarkan ${deleteTarget.name} dari ${businessName}? Akses mereka ke bisnis ini akan langsung dicabut.`
                         : ''
                 }
-                confirmLabel="Remove member"
+                confirmLabel="Keluarkan anggota"
                 variant="destructive"
                 processing={deleting}
                 onConfirm={handleDelete}
@@ -741,6 +743,6 @@ export default function TeamIndex({
 TeamIndex.layout = {
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
-        { title: 'Team', href: teamIndex.url() },
+        { title: 'Tim', href: teamIndex.url() },
     ],
 };

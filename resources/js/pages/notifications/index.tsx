@@ -67,11 +67,11 @@ export default function NotificationsIndex({
 
     return (
         <>
-            <Head title="Notifications" />
+            <Head title="Notifikasi" />
             <div className="flex flex-1 flex-col gap-6 px-4 py-6 md:px-6">
                 <PageHeader
-                    title="Notifications"
-                    description="Activity updates for your active business workspace and account."
+                    title="Notifikasi"
+                    description="Pembaruan aktivitas untuk ruang kerja bisnis aktif dan akun Anda."
                     actions={
                         unreadCount > 0 ? (
                             <Button
@@ -80,7 +80,7 @@ export default function NotificationsIndex({
                                 onClick={handleMarkAllRead}
                             >
                                 <CheckCheck className="size-4" />
-                                Mark all read
+                                Tandai semua dibaca
                             </Button>
                         ) : undefined
                     }
@@ -97,7 +97,7 @@ export default function NotificationsIndex({
                                 : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                         )}
                     >
-                        All
+                        Semua
                         <span className="tabular-nums opacity-75">
                             {totalCount}
                         </span>
@@ -112,7 +112,7 @@ export default function NotificationsIndex({
                                 : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                         )}
                     >
-                        Unread
+                        Belum dibaca
                         <span className="tabular-nums opacity-75">
                             {unreadCount}
                         </span>
@@ -125,13 +125,13 @@ export default function NotificationsIndex({
                             icon={Bell}
                             title={
                                 filter === 'unread'
-                                    ? 'No unread notifications'
-                                    : 'No notifications yet'
+                                    ? 'Tidak ada notifikasi belum dibaca'
+                                    : 'Belum ada notifikasi'
                             }
                             description={
                                 filter === 'unread'
-                                    ? 'You have caught up with every alert in this workspace.'
-                                    : 'Updates about your business, outlets, and team will show up here.'
+                                    ? 'Semua peringatan di ruang kerja ini sudah Anda baca.'
+                                    : 'Pembaruan tentang bisnis, outlet, stok, dan tim akan tampil di sini.'
                             }
                             className="rounded-none border-0"
                         />
@@ -179,7 +179,7 @@ export default function NotificationsIndex({
                                                         handleOpenItem(item)
                                                     }
                                                 >
-                                                    Open
+                                                    Buka
                                                 </Button>
                                             )}
                                             {!item.readAt && (
@@ -191,7 +191,7 @@ export default function NotificationsIndex({
                                                     }
                                                 >
                                                     <Check className="size-3.5" />
-                                                    Mark read
+                                                    Tandai dibaca
                                                 </Button>
                                             )}
                                         </div>
@@ -210,6 +210,6 @@ export default function NotificationsIndex({
 NotificationsIndex.layout = {
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
-        { title: 'Notifications', href: notificationsIndex.url() },
+        { title: 'Notifikasi', href: notificationsIndex.url() },
     ],
 };

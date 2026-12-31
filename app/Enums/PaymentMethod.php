@@ -10,8 +10,8 @@ enum PaymentMethod: string
     public function label(): string
     {
         return match ($this) {
-            self::Cash => 'Cash',
-            self::BankTransfer => 'Bank Transfer',
+            self::Cash => 'Tunai',
+            self::BankTransfer => 'Transfer Bank',
         };
     }
 

@@ -48,7 +48,7 @@ class OnboardingController extends Controller
                 'currency' => $existingBusiness !== null ? $existingBusiness->currency : 'IDR',
                 'timezone' => $existingBusiness !== null ? $existingBusiness->timezone : 'Asia/Jakarta',
                 'tax_number' => $existingBusiness !== null ? ($existingBusiness->tax_number ?? '') : '',
-                'outlet_name' => 'Main Store',
+                'outlet_name' => 'Toko Utama',
                 'outlet_code' => 'MAIN',
                 'outlet_phone' => '',
                 'outlet_same_address' => true,
@@ -83,7 +83,7 @@ class OnboardingController extends Controller
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => "{$business->name} is ready. Welcome to UHuy POS!",
+            'message' => "{$business->name} siap digunakan. Selamat datang di UHuy POS!",
         ]);
 
         return redirect()->route('dashboard');

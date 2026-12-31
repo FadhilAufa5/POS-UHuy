@@ -98,17 +98,17 @@ export default function SalesIndex({
 
     return (
         <>
-            <Head title="Sales" />
+            <Head title="Penjualan" />
             <div className="flex flex-1 flex-col gap-6 px-4 py-6 md:px-6">
                 <PageHeader
-                    title="Sales"
-                    description="Review completed transactions, payment details, and printable receipts."
+                    title="Penjualan"
+                    description="Tinjau transaksi selesai, detail pembayaran, dan struk cetak."
                     actions={
                         canOperatePos ? (
                             <Button size="sm" asChild>
                                 <Link href={posIndex.url()}>
                                     <Calculator className="size-4" />
-                                    New sale
+                                    Transaksi baru
                                 </Link>
                             </Button>
                         ) : undefined
@@ -118,7 +118,7 @@ export default function SalesIndex({
                 <section className="grid grid-cols-3 divide-x divide-border rounded-lg border border-border bg-card">
                     <div className="p-4">
                         <p className="text-xs text-muted-foreground">
-                            Today's revenue
+                            Pendapatan hari ini
                         </p>
                         <p className="mt-0.5 text-lg font-semibold tabular-nums sm:text-xl">
                             {formatCurrency(summary.todayRevenue, currency)}
@@ -126,7 +126,7 @@ export default function SalesIndex({
                     </div>
                     <div className="p-4">
                         <p className="text-xs text-muted-foreground">
-                            Today's sales
+                            Transaksi hari ini
                         </p>
                         <p className="mt-0.5 text-lg font-semibold tabular-nums sm:text-xl">
                             {summary.todayCount}
@@ -134,7 +134,7 @@ export default function SalesIndex({
                     </div>
                     <div className="p-4">
                         <p className="text-xs text-muted-foreground">
-                            Total recorded
+                            Total tercatat
                         </p>
                         <p className="mt-0.5 text-lg font-semibold tabular-nums sm:text-xl">
                             {summary.totalCount}
@@ -151,10 +151,12 @@ export default function SalesIndex({
                             }
                         >
                             <SelectTrigger className="h-9 w-44 bg-card">
-                                <SelectValue placeholder="All outlets" />
+                                <SelectValue placeholder="Semua outlet" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="all">All outlets</SelectItem>
+                                <SelectItem value="all">
+                                    Semua outlet
+                                </SelectItem>
                                 {outlets.map((outlet) => (
                                     <SelectItem
                                         key={outlet.id}
@@ -173,11 +175,11 @@ export default function SalesIndex({
                             }
                         >
                             <SelectTrigger className="h-9 w-44 bg-card">
-                                <SelectValue placeholder="All payments" />
+                                <SelectValue placeholder="Semua metode" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="all">
-                                    All payments
+                                    Semua metode
                                 </SelectItem>
                                 {paymentMethods.map((method) => (
                                     <SelectItem
@@ -205,12 +207,12 @@ export default function SalesIndex({
                                 onChange={(event) =>
                                     setSearchValue(event.target.value)
                                 }
-                                placeholder="Invoice, customer, ref..."
+                                placeholder="No. struk, pelanggan, ref..."
                                 className="h-9 pl-8 text-sm"
                             />
                         </div>
                         <Button type="submit" variant="outline" size="sm">
-                            Search
+                            Cari
                         </Button>
                     </form>
                 </div>
@@ -219,14 +221,14 @@ export default function SalesIndex({
                     {sales.data.length === 0 ? (
                         <EmptyState
                             icon={Receipt}
-                            title="No transactions found"
-                            description="Complete a sale in the Point of Sale register to see receipts here."
+                            title="Belum ada transaksi"
+                            description="Selesaikan penjualan di halaman Kasir (POS) untuk melihat riwayat dan struk di sini."
                             className="rounded-none border-0"
                             action={
                                 canOperatePos ? (
                                     <Button size="sm" asChild>
                                         <Link href={posIndex.url()}>
-                                            Open POS
+                                            Buka Kasir
                                         </Link>
                                     </Button>
                                 ) : undefined
@@ -237,23 +239,23 @@ export default function SalesIndex({
                             <Table>
                                 <TableHeader>
                                     <TableRow className="hover:bg-transparent">
-                                        <TableHead>Invoice</TableHead>
+                                        <TableHead>No. Struk</TableHead>
                                         <TableHead className="hidden md:table-cell">
                                             Outlet
                                         </TableHead>
-                                        <TableHead>Customer</TableHead>
+                                        <TableHead>Pelanggan</TableHead>
                                         <TableHead className="hidden sm:table-cell">
-                                            Payment
+                                            Pembayaran
                                         </TableHead>
                                         <TableHead className="text-right">
                                             Total
                                         </TableHead>
                                         <TableHead className="hidden lg:table-cell">
-                                            Date / Cashier
+                                            Tanggal / Kasir
                                         </TableHead>
                                         <TableHead className="text-right">
                                             <span className="sr-only">
-                                                Receipt
+                                                Struk
                                             </span>
                                         </TableHead>
                                     </TableRow>
@@ -290,7 +292,9 @@ export default function SalesIndex({
                                                     {sale.sold_at
                                                         ? new Date(
                                                               sale.sold_at,
-                                                          ).toLocaleString()
+                                                          ).toLocaleString(
+                                                              'id-ID',
+                                                          )
                                                         : '—'}
                                                 </p>
                                             </TableCell>
@@ -305,7 +309,7 @@ export default function SalesIndex({
                                                             sale: sale.id,
                                                         })}
                                                     >
-                                                        View
+                                                        Lihat
                                                     </Link>
                                                 </Button>
                                             </TableCell>
@@ -325,6 +329,6 @@ export default function SalesIndex({
 SalesIndex.layout = {
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
-        { title: 'Sales', href: salesIndex.url() },
+        { title: 'Penjualan', href: salesIndex.url() },
     ],
 };

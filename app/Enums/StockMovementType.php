@@ -13,11 +13,11 @@ enum StockMovementType: string
     public function label(): string
     {
         return match ($this) {
-            self::OpeningStock => 'Opening stock',
-            self::StockIn => 'Stock in',
-            self::Adjustment => 'Adjustment',
-            self::Opname => 'Stock opname',
-            self::Sale => 'Sale',
+            self::OpeningStock => 'Stok awal',
+            self::StockIn => 'Stok masuk',
+            self::Adjustment => 'Penyesuaian',
+            self::Opname => 'Stok opname',
+            self::Sale => 'Penjualan',
         };
     }
 

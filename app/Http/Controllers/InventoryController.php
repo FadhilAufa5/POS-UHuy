@@ -7,11 +7,13 @@ use App\Enums\ProductStatus;
 use App\Enums\StockMovementType;
 use App\Http\Requests\Inventory\StockAdjustmentRequest;
 use App\Http\Requests\Inventory\StockInRequest;
+use App\Http\Requests\Inventory\UpdateMinStockRequest;
 use App\Models\InventoryStock;
 use App\Models\Outlet;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\StockMovement;
+use App\Services\AuditLogger;
 use App\Services\InventoryService;
 use App\Support\TenantContext;
 use Illuminate\Http\RedirectResponse;
@@ -170,7 +172,7 @@ class InventoryController extends Controller
         ]);
     }
 
-    public function stockIn(StockInRequest $request, InventoryService $inventory): RedirectResponse
+    public function stockIn(StockInRequest $request, InventoryService $inventory, AuditLogger $audit): RedirectResponse
     {
         $validated = $request->validated();
 
@@ -182,7 +184,7 @@ class InventoryController extends Controller
 
         if (! $product->track_stock) {
             throw ValidationException::withMessages([
-                'product_id' => 'Stock tracking is disabled for this product.',
+                'product_id' => 'Pelacakan stok dinonaktifkan untuk produk ini.',
             ]);
         }
 
@@ -195,7 +197,7 @@ class InventoryController extends Controller
             unitCost: isset($validated['unit_cost']) && $validated['unit_cost'] !== '' ? (string) $validated['unit_cost'] : null,
             reason: isset($validated['reason']) && is_string($validated['reason']) && trim($validated['reason']) !== ''
                 ? trim($validated['reason'])
-                : 'Stock received',
+                : 'Stok masuk diterima',
             notes: isset($validated['notes']) && is_string($validated['notes']) && trim($validated['notes']) !== ''
                 ? trim($validated['notes'])
                 : null,
@@ -204,15 +206,28 @@ class InventoryController extends Controller
                 : null,
         );
 
+        $audit->log(
+            action: 'inventory.stock_in',
+            description: "Menambahkan {$movement->quantity_change} unit {$product->name} di {$outlet->name}.",
+            entity: $movement,
+            newValues: [
+                'outlet_id' => $outlet->id,
+                'product_id' => $product->id,
+                'quantity_change' => $movement->quantity_change,
+                'quantity_after' => $movement->quantity_after,
+                'reference_code' => $movement->reference_code,
+            ],
+        );
+
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => "Added {$movement->quantity_change} unit(s). New balance: {$movement->quantity_after}.",
+            'message' => "Berhasil menambahkan {$movement->quantity_change} unit. Saldo baru: {$movement->quantity_after}.",
         ]);
 
         return to_route('inventory.index', ['outlet_id' => $outlet->id]);
     }
 
-    public function adjust(StockAdjustmentRequest $request, InventoryService $inventory): RedirectResponse
+    public function adjust(StockAdjustmentRequest $request, InventoryService $inventory, AuditLogger $audit): RedirectResponse
     {
         $validated = $request->validated();
 
@@ -224,7 +239,7 @@ class InventoryController extends Controller
 
         if (! $product->track_stock) {
             throw ValidationException::withMessages([
-                'product_id' => 'Stock tracking is disabled for this product.',
+                'product_id' => 'Pelacakan stok dinonaktifkan untuk produk ini.',
             ]);
         }
 
@@ -240,24 +255,30 @@ class InventoryController extends Controller
                 : null,
         );
 
+        $audit->log(
+            action: 'inventory.adjusted',
+            description: "Menyesuaikan stok {$product->name} di {$outlet->name} sebesar {$movement->quantity_change} ({$movement->reason}).",
+            entity: $movement,
+            newValues: [
+                'outlet_id' => $outlet->id,
+                'product_id' => $product->id,
+                'quantity_change' => $movement->quantity_change,
+                'quantity_after' => $movement->quantity_after,
+                'reason' => $movement->reason,
+            ],
+        );
+
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => "Stock adjusted to {$movement->quantity_after}.",
+            'message' => "Stok disesuaikan menjadi {$movement->quantity_after}.",
         ]);
 
         return to_route('inventory.index', ['outlet_id' => $outlet->id]);
     }
 
-    public function updateMinStock(Request $request, InventoryService $inventory): RedirectResponse
+    public function updateMinStock(UpdateMinStockRequest $request, InventoryService $inventory, AuditLogger $audit): RedirectResponse
     {
-        Gate::authorize(Permission::InventoryManage->value);
-
-        $validated = $request->validate([
-            'outlet_id' => ['required', 'integer'],
-            'product_id' => ['required', 'integer'],
-            'product_variant_id' => ['nullable', 'integer'],
-            'min_stock' => ['required', 'integer', 'min:0', 'max:1000000'],
-        ]);
+        $validated = $request->validated();
 
         $outlet = Outlet::query()->findOrFail((int) $validated['outlet_id']);
         $product = Product::query()->findOrFail((int) $validated['product_id']);
@@ -266,11 +287,20 @@ class InventoryController extends Controller
             : null;
 
         $stock = $inventory->ensureStockRow($outlet, $product, $variant);
+        $oldMin = $stock->min_stock;
         $stock->update(['min_stock' => (int) $validated['min_stock']]);
+
+        $audit->log(
+            action: 'inventory.min_stock_updated',
+            description: "Memperbarui stok minimum {$product->name} di {$outlet->name} dari {$oldMin} menjadi {$stock->min_stock}.",
+            entity: $stock,
+            oldValues: ['min_stock' => $oldMin],
+            newValues: ['min_stock' => $stock->min_stock],
+        );
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => "Minimum stock updated to {$stock->min_stock}.",
+            'message' => "Batas stok minimum diperbarui menjadi {$stock->min_stock}.",
         ]);
 
         return to_route('inventory.index', ['outlet_id' => $outlet->id]);
@@ -316,7 +346,7 @@ class InventoryController extends Controller
                 'variant_name' => $movement->variant?->name,
                 'sku' => $movement->variant !== null ? $movement->variant->sku : $movement->product->sku,
                 'unit' => $movement->product->unit,
-                'user_name' => $movement->user->name ?? 'System',
+                'user_name' => $movement->user->name ?? 'Sistem',
                 'type' => $movement->type->value,
                 'type_label' => $movement->type->label(),
                 'quantity_change' => $movement->quantity_change,

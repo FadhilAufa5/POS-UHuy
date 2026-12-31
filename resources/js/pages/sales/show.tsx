@@ -83,11 +83,11 @@ export default function SaleShow({
 }: Props) {
     return (
         <>
-            <Head title={`Invoice ${sale.invoice_number}`} />
+            <Head title={`Struk ${sale.invoice_number}`} />
             <div className="flex flex-1 flex-col gap-6 px-4 py-6 md:px-6">
                 <PageHeader
                     title={sale.invoice_number}
-                    description={`${sale.outlet.name} · ${sale.customer_name} · Served by ${sale.cashier_name}`}
+                    description={`${sale.outlet.name} · ${sale.customer_name} · Kasir: ${sale.cashier_name}`}
                     meta={
                         <Badge variant="outline" className="rounded-full">
                             {sale.payment_method_label}
@@ -98,7 +98,7 @@ export default function SaleShow({
                             <Button variant="outline" size="sm" asChild>
                                 <Link href={salesIndex.url()}>
                                     <ArrowLeft className="size-3.5" />
-                                    Sales
+                                    Penjualan
                                 </Link>
                             </Button>
                             <Button variant="outline" size="sm" asChild>
@@ -108,14 +108,14 @@ export default function SaleShow({
                                     rel="noopener noreferrer"
                                 >
                                     <Printer className="size-3.5" />
-                                    Print receipt
+                                    Cetak struk
                                 </a>
                             </Button>
                             {canOperatePos && (
                                 <Button size="sm" asChild>
                                     <Link href={posIndex.url()}>
                                         <Calculator className="size-3.5" />
-                                        New sale
+                                        Transaksi baru
                                     </Link>
                                 </Button>
                             )}
@@ -126,11 +126,11 @@ export default function SaleShow({
                 {justCompleted && (
                     <Alert className="border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">
                         <CheckCircle2 className="size-4 text-emerald-700 dark:text-emerald-400" />
-                        <AlertTitle>Transaction completed</AlertTitle>
+                        <AlertTitle>Transaksi berhasil</AlertTitle>
                         <AlertDescription className="text-emerald-800 dark:text-emerald-300">
                             {sale.payment_method === 'cash'
-                                ? `Paid ${formatCurrency(sale.amount_paid, business.currency)}. Change due: ${formatCurrency(sale.change_amount, business.currency)}. Stock has been deducted automatically.`
-                                : `Bank transfer recorded for ${formatCurrency(sale.grand_total, business.currency)}${sale.payment_reference ? ` (${sale.payment_reference})` : ''}. Stock has been deducted automatically.`}
+                                ? `Dibayar ${formatCurrency(sale.amount_paid, business.currency)}. Kembalian: ${formatCurrency(sale.change_amount, business.currency)}. Stok telah dikurangi otomatis.`
+                                : `Transfer bank tercatat sebesar ${formatCurrency(sale.grand_total, business.currency)}${sale.payment_reference ? ` (${sale.payment_reference})` : ''}. Stok telah dikurangi otomatis.`}
                         </AlertDescription>
                     </Alert>
                 )}
@@ -139,18 +139,18 @@ export default function SaleShow({
                     <div className="overflow-hidden rounded-lg border border-border bg-card lg:col-span-8">
                         <div className="border-b border-border px-5 py-4">
                             <h2 className="text-sm font-semibold">
-                                Purchased items
+                                Barang dibeli
                             </h2>
                         </div>
                         <Table>
                             <TableHeader>
                                 <TableRow className="hover:bg-transparent">
-                                    <TableHead>Item</TableHead>
+                                    <TableHead>Barang</TableHead>
                                     <TableHead className="text-right">
-                                        Price
+                                        Harga
                                     </TableHead>
                                     <TableHead className="text-right">
-                                        Qty
+                                        Jml
                                     </TableHead>
                                     <TableHead className="text-right">
                                         Total
@@ -197,7 +197,7 @@ export default function SaleShow({
                     <div className="space-y-4 lg:col-span-4">
                         <section className="space-y-2.5 rounded-lg border border-border bg-card p-5 text-sm">
                             <h2 className="pb-1 text-sm font-semibold">
-                                Payment summary
+                                Ringkasan pembayaran
                             </h2>
                             <div className="flex justify-between text-muted-foreground">
                                 <span>Subtotal</span>
@@ -211,7 +211,7 @@ export default function SaleShow({
                             {sale.discount_amount > 0 && (
                                 <div className="flex justify-between text-muted-foreground">
                                     <span>
-                                        Discount
+                                        Diskon
                                         {sale.discount_type === 'percent'
                                             ? ` (${sale.discount_value}%)`
                                             : ''}
@@ -227,7 +227,7 @@ export default function SaleShow({
                             )}
                             {sale.tax_amount > 0 && (
                                 <div className="flex justify-between text-muted-foreground">
-                                    <span>Tax ({sale.tax_rate}%)</span>
+                                    <span>Pajak ({sale.tax_rate}%)</span>
                                     <span className="tabular-nums">
                                         {formatCurrency(
                                             sale.tax_amount,
@@ -237,7 +237,7 @@ export default function SaleShow({
                                 </div>
                             )}
                             <div className="flex justify-between border-t border-border pt-2.5 text-base font-semibold">
-                                <span>Grand total</span>
+                                <span>Total akhir</span>
                                 <span className="tabular-nums">
                                     {formatCurrency(
                                         sale.grand_total,
@@ -248,7 +248,7 @@ export default function SaleShow({
                             <div className="space-y-1.5 border-t border-border pt-2.5 text-xs">
                                 <div className="flex justify-between">
                                     <span className="text-muted-foreground">
-                                        Method
+                                        Metode
                                     </span>
                                     <span className="font-medium">
                                         {sale.payment_method_label}
@@ -257,7 +257,7 @@ export default function SaleShow({
                                 {sale.payment_reference && (
                                     <div className="flex justify-between">
                                         <span className="text-muted-foreground">
-                                            Reference
+                                            Referensi
                                         </span>
                                         <span className="font-mono">
                                             {sale.payment_reference}
@@ -266,7 +266,7 @@ export default function SaleShow({
                                 )}
                                 <div className="flex justify-between">
                                     <span className="text-muted-foreground">
-                                        Amount paid
+                                        Jumlah dibayar
                                     </span>
                                     <span className="tabular-nums">
                                         {formatCurrency(
@@ -278,7 +278,7 @@ export default function SaleShow({
                                 {sale.payment_method === 'cash' && (
                                     <div className="flex justify-between font-medium">
                                         <span className="text-muted-foreground">
-                                            Change
+                                            Kembalian
                                         </span>
                                         <span className="tabular-nums">
                                             {formatCurrency(
@@ -294,7 +294,7 @@ export default function SaleShow({
                         {sale.notes && (
                             <section className="rounded-lg border border-border bg-card p-5 text-sm">
                                 <h2 className="mb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                                    Notes
+                                    Catatan
                                 </h2>
                                 <p className="text-muted-foreground">
                                     {sale.notes}
@@ -311,7 +311,7 @@ export default function SaleShow({
 SaleShow.layout = {
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
-        { title: 'Sales', href: salesIndex.url() },
-        { title: 'Invoice', href: '#' },
+        { title: 'Penjualan', href: salesIndex.url() },
+        { title: 'Struk', href: '#' },
     ],
 };

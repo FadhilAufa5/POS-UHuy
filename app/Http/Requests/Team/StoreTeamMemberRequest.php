@@ -58,9 +58,9 @@ class StoreTeamMemberRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'role.in' => 'You are not allowed to assign that role.',
-            'name.required' => 'Please enter a full name for the new team member.',
-            'password.required' => 'Please set an initial password for the new account.',
+            'role.in' => 'Anda tidak diizinkan menetapkan peran tersebut.',
+            'name.required' => 'Silakan masukkan nama lengkap anggota tim baru.',
+            'password.required' => 'Silakan atur kata sandi awal untuk akun baru.',
         ];
     }
 }

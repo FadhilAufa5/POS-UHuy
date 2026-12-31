@@ -91,16 +91,16 @@ export default function InventoryMovements({
 
     return (
         <>
-            <Head title="Stock movements" />
+            <Head title="Riwayat pergerakan stok" />
             <div className="flex flex-1 flex-col gap-6 px-4 py-6 md:px-6">
                 <PageHeader
-                    title="Stock movement history"
-                    description="Immutable audit ledger of every stock-in, sale deduction, adjustment, and opname."
+                    title="Riwayat pergerakan stok"
+                    description="Buku catatan permanen untuk setiap stok masuk, penjualan, penyesuaian, dan opname."
                     actions={
                         <Button variant="outline" size="sm" asChild>
                             <Link href={inventoryIndex.url()}>
                                 <ArrowLeft className="size-3.5" />
-                                Back to inventory
+                                Kembali ke inventori
                             </Link>
                         </Button>
                     }
@@ -115,10 +115,12 @@ export default function InventoryMovements({
                             }
                         >
                             <SelectTrigger className="h-9 w-44 bg-card">
-                                <SelectValue placeholder="All outlets" />
+                                <SelectValue placeholder="Semua outlet" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="all">All outlets</SelectItem>
+                                <SelectItem value="all">
+                                    Semua outlet
+                                </SelectItem>
                                 {outlets.map((outlet) => (
                                     <SelectItem
                                         key={outlet.id}
@@ -137,10 +139,10 @@ export default function InventoryMovements({
                             }
                         >
                             <SelectTrigger className="h-9 w-44 bg-card">
-                                <SelectValue placeholder="All types" />
+                                <SelectValue placeholder="Semua jenis" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="all">All types</SelectItem>
+                                <SelectItem value="all">Semua jenis</SelectItem>
                                 {movementTypes.map((type) => (
                                     <SelectItem
                                         key={type.value}
@@ -167,12 +169,12 @@ export default function InventoryMovements({
                                 onChange={(event) =>
                                     setSearchValue(event.target.value)
                                 }
-                                placeholder="Search SKU, ref, reason..."
+                                placeholder="Cari SKU, ref, alasan..."
                                 className="h-9 pl-8 text-sm"
                             />
                         </div>
                         <Button type="submit" variant="outline" size="sm">
-                            Search
+                            Cari
                         </Button>
                     </form>
                 </div>
@@ -181,8 +183,8 @@ export default function InventoryMovements({
                     {movements.data.length === 0 ? (
                         <EmptyState
                             icon={History}
-                            title="No stock movements recorded"
-                            description="Every stock change automatically appends a permanent entry here."
+                            title="Belum ada pergerakan stok"
+                            description="Setiap perubahan stok akan otomatis dicatat permanen di sini."
                             className="rounded-none border-0"
                         />
                     ) : (
@@ -190,22 +192,22 @@ export default function InventoryMovements({
                             <Table>
                                 <TableHeader>
                                     <TableRow className="hover:bg-transparent">
-                                        <TableHead>Item</TableHead>
+                                        <TableHead>Barang</TableHead>
                                         <TableHead className="hidden md:table-cell">
                                             Outlet
                                         </TableHead>
-                                        <TableHead>Type</TableHead>
+                                        <TableHead>Jenis</TableHead>
                                         <TableHead className="text-right">
-                                            Change
+                                            Perubahan
                                         </TableHead>
                                         <TableHead className="hidden text-right sm:table-cell">
-                                            Balance
+                                            Saldo
                                         </TableHead>
                                         <TableHead className="hidden lg:table-cell">
-                                            Reason / Ref
+                                            Alasan / Ref
                                         </TableHead>
                                         <TableHead className="hidden md:table-cell">
-                                            When / By
+                                            Waktu / Oleh
                                         </TableHead>
                                     </TableRow>
                                 </TableHeader>
@@ -274,7 +276,9 @@ export default function InventoryMovements({
                                                     {movement.created_at
                                                         ? new Date(
                                                               movement.created_at,
-                                                          ).toLocaleString()
+                                                          ).toLocaleString(
+                                                              'id-ID',
+                                                          )
                                                         : '—'}
                                                 </p>
                                             </TableCell>
@@ -294,7 +298,7 @@ export default function InventoryMovements({
 InventoryMovements.layout = {
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
-        { title: 'Inventory', href: inventoryIndex.url() },
-        { title: 'Movements', href: movementsIndex.url() },
+        { title: 'Inventori', href: inventoryIndex.url() },
+        { title: 'Riwayat stok', href: movementsIndex.url() },
     ],
 };

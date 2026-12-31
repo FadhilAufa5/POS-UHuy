@@ -8,6 +8,7 @@ use App\Models\Outlet;
 use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Support\TenantContext;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -47,8 +48,8 @@ class SaleController extends Controller
                 'id' => $sale->id,
                 'invoice_number' => $sale->invoice_number,
                 'outlet_name' => $sale->outlet->name,
-                'customer_name' => $sale->customer_name ?? 'Walk-in Customer',
-                'cashier_name' => $sale->cashier->name ?? 'System',
+                'customer_name' => $sale->customer_name ?? 'Pelanggan Umum',
+                'cashier_name' => $sale->cashier->name ?? 'Sistem',
                 'items_count' => $sale->items_count,
                 'grand_total' => (float) $sale->grand_total,
                 'payment_method' => $sale->payment_method->value,
@@ -57,8 +58,12 @@ class SaleController extends Controller
                 'sold_at' => $sale->sold_at?->toISOString(),
             ]);
 
+        $business = $tenant->businessOrFail();
+        $tz = $business->timezone !== '' ? $business->timezone : config('app.timezone', 'UTC');
+        $nowLocal = CarbonImmutable::now($tz);
+
         $todayTotals = Sale::query()
-            ->whereDate('sold_at', today())
+            ->whereBetween('sold_at', [$nowLocal->startOfDay()->utc(), $nowLocal->endOfDay()->utc()])
             ->selectRaw('COUNT(*) as transactions_count, COALESCE(SUM(grand_total), 0) as revenue')
             ->first();
 
@@ -76,7 +81,7 @@ class SaleController extends Controller
                 'todayRevenue' => (float) ($todayTotals?->getAttribute('revenue') ?? 0),
                 'totalCount' => Sale::query()->count(),
             ],
-            'currency' => $tenant->businessOrFail()->currency,
+            'currency' => $business->currency,
             'canOperatePos' => Gate::allows(Permission::PosOperate->value),
         ]);
     }
@@ -141,9 +146,9 @@ class SaleController extends Controller
                 'city' => $sale->outlet->city,
                 'phone' => $sale->outlet->phone,
             ],
-            'customer_name' => $sale->customer_name ?? 'Walk-in Customer',
+            'customer_name' => $sale->customer_name ?? 'Pelanggan Umum',
             'customer_phone' => $sale->customer?->phone,
-            'cashier_name' => $sale->cashier->name ?? 'System',
+            'cashier_name' => $sale->cashier->name ?? 'Sistem',
             'subtotal' => (float) $sale->subtotal,
             'discount_type' => $sale->discount_type->value,
             'discount_value' => (float) $sale->discount_value,

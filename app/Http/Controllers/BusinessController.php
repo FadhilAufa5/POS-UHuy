@@ -10,6 +10,7 @@ use App\Http\Requests\Business\UpdateBusinessRequest;
 use App\Http\Requests\Onboarding\CompleteOnboardingRequest;
 use App\Models\Business;
 use App\Notifications\BusinessActivityNotification;
+use App\Services\AuditLogger;
 use App\Support\RegionalOptions;
 use App\Support\TenantContext;
 use Illuminate\Http\RedirectResponse;
@@ -43,7 +44,7 @@ class BusinessController extends Controller
                 'currency' => 'IDR',
                 'timezone' => 'Asia/Jakarta',
                 'tax_number' => '',
-                'outlet_name' => 'Main Store',
+                'outlet_name' => 'Toko Utama',
                 'outlet_code' => 'MAIN',
                 'outlet_phone' => '',
                 'outlet_same_address' => true,
@@ -66,13 +67,13 @@ class BusinessController extends Controller
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => "Created and switched to {$business->name}.",
+            'message' => "Berhasil membuat dan beralih ke {$business->name}.",
         ]);
 
         return redirect()->route('dashboard');
     }
 
-    public function switch(SwitchBusinessRequest $request): RedirectResponse
+    public function switch(SwitchBusinessRequest $request, AuditLogger $audit): RedirectResponse
     {
         $user = $request->user();
         $businessId = $request->integer('business_id');
@@ -85,9 +86,18 @@ class BusinessController extends Controller
         $user->forceFill(['current_business_id' => $business->id])->save();
         $request->session()->regenerate();
 
+        $audit->log(
+            action: 'business.switched',
+            description: "Beralih ruang kerja aktif ke {$business->name}.",
+            entity: $business,
+            business: $business,
+            actor: $user,
+            request: $request,
+        );
+
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => "Switched to {$business->name}.",
+            'message' => "Beralih ke {$business->name}.",
         ]);
 
         if (! $business->hasCompletedOnboarding()) {
@@ -131,10 +141,12 @@ class BusinessController extends Controller
         ]);
     }
 
-    public function update(UpdateBusinessRequest $request, TenantContext $tenant): RedirectResponse
+    public function update(UpdateBusinessRequest $request, TenantContext $tenant, AuditLogger $audit): RedirectResponse
     {
         $business = $tenant->businessOrFail();
         $validated = $request->validated();
+        $oldValues = $business->only(['name', 'business_type', 'email', 'phone', 'country', 'currency', 'timezone', 'tax_rate']);
+        $oldValues['business_type'] = $business->business_type->value;
 
         $business->fill([
             ...$validated,
@@ -143,29 +155,53 @@ class BusinessController extends Controller
                 : $business->slug,
         ])->save();
 
+        $newValues = $business->only(['name', 'business_type', 'email', 'phone', 'country', 'currency', 'timezone', 'tax_rate']);
+        $newValues['business_type'] = $business->business_type->value;
+
+        $audit->log(
+            action: 'business.updated',
+            description: "Memperbarui pengaturan bisnis untuk {$business->name}.",
+            entity: $business,
+            oldValues: $oldValues,
+            newValues: $newValues,
+            business: $business,
+            actor: $request->user(),
+            request: $request,
+        );
+
         $request->user()->notify(new BusinessActivityNotification(
             businessId: $business->id,
-            title: 'Business profile updated',
-            message: "Settings for {$business->name} were saved.",
+            title: 'Profil bisnis diperbarui',
+            message: "Pengaturan untuk {$business->name} telah disimpan.",
             category: 'business',
             actionUrl: route('business.edit', absolute: false),
         ));
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => 'Business settings updated.',
+            'message' => 'Pengaturan bisnis berhasil diperbarui.',
         ]);
 
         return to_route('business.edit');
     }
 
-    public function destroy(DeleteBusinessRequest $request, TenantContext $tenant): RedirectResponse
+    public function destroy(DeleteBusinessRequest $request, TenantContext $tenant, AuditLogger $audit): RedirectResponse
     {
         $business = $tenant->businessOrFail();
         $user = $request->user();
 
-        $nextBusiness = DB::transaction(function () use ($business, $user): ?Business {
+        $nextBusiness = DB::transaction(function () use ($business, $user, $audit, $request): ?Business {
             $deletedName = $business->name;
+
+            $audit->log(
+                action: 'business.deleted',
+                description: "Mengarsipkan dan menghapus bisnis {$deletedName}.",
+                entity: $business,
+                oldValues: ['name' => $deletedName, 'slug' => $business->slug],
+                business: $business,
+                actor: $user,
+                request: $request,
+            );
 
             $business->forceFill(['is_active' => false])->save();
             $business->delete();
@@ -183,8 +219,8 @@ class BusinessController extends Controller
 
             $user->notify(new BusinessActivityNotification(
                 businessId: $fallback?->id,
-                title: 'Business deleted',
-                message: "{$deletedName} has been archived and removed from your active workspaces.",
+                title: 'Bisnis dihapus',
+                message: "{$deletedName} telah diarsipkan dan dihapus dari ruang kerja aktif Anda.",
                 category: 'business',
                 actionUrl: $fallback !== null ? route('dashboard', absolute: false) : route('onboarding.show', absolute: false),
             ));
@@ -194,7 +230,7 @@ class BusinessController extends Controller
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => "Deleted {$business->name}.",
+            'message' => "Bisnis {$business->name} telah dihapus.",
         ]);
 
         if ($nextBusiness === null || ! $nextBusiness->hasCompletedOnboarding()) {

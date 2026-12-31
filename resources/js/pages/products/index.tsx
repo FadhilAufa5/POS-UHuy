@@ -172,21 +172,21 @@ export default function ProductsIndex({
     const statusTabs = [
         {
             value: 'open',
-            label: 'Active & Draft',
+            label: 'Aktif & Draf',
             count: summary.active + summary.draft,
         },
-        { value: 'active', label: 'Active', count: summary.active },
-        { value: 'draft', label: 'Draft', count: summary.draft },
-        { value: 'archived', label: 'Archived', count: summary.archived },
+        { value: 'active', label: 'Aktif', count: summary.active },
+        { value: 'draft', label: 'Draf', count: summary.draft },
+        { value: 'archived', label: 'Arsip', count: summary.archived },
     ];
 
     return (
         <>
-            <Head title="Products" />
+            <Head title="Produk" />
             <div className="flex flex-1 flex-col gap-6 px-4 py-6 md:px-6">
                 <PageHeader
-                    title="Products"
-                    description="Manage catalog items, pricing, SKUs, barcodes, and optional variants."
+                    title="Produk"
+                    description="Kelola daftar katalog, harga, SKU, barcode, dan varian opsional."
                     actions={
                         canManage ? (
                             <Button size="sm" asChild>
@@ -195,7 +195,7 @@ export default function ProductsIndex({
                                     data-test="create-product-button"
                                 >
                                     <Plus className="size-4" />
-                                    Add product
+                                    Tambah produk
                                 </Link>
                             </Button>
                         ) : undefined
@@ -241,11 +241,11 @@ export default function ProductsIndex({
                             }
                         >
                             <SelectTrigger className="h-9 w-full sm:w-44">
-                                <SelectValue placeholder="All categories" />
+                                <SelectValue placeholder="Semua kategori" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="all">
-                                    All categories
+                                    Semua kategori
                                 </SelectItem>
                                 {categories.map((category) => (
                                     <SelectItem
@@ -269,12 +269,12 @@ export default function ProductsIndex({
                                     onChange={(event) =>
                                         setSearchValue(event.target.value)
                                     }
-                                    placeholder="Search name, SKU, barcode..."
+                                    placeholder="Cari nama, SKU, barcode..."
                                     className="h-9 pl-8 text-sm"
                                 />
                             </div>
                             <Button type="submit" variant="outline" size="sm">
-                                Search
+                                Cari
                             </Button>
                         </form>
                     </div>
@@ -288,13 +288,13 @@ export default function ProductsIndex({
                             icon={Package}
                             title={
                                 hasFilters
-                                    ? 'No matching products'
-                                    : 'No products yet'
+                                    ? 'Produk tidak ditemukan'
+                                    : 'Belum ada produk'
                             }
                             description={
                                 hasFilters
-                                    ? 'Adjust your search, category, or status filter.'
-                                    : 'Add your first product with SKU, pricing, and optional variants.'
+                                    ? 'Sesuaikan pencarian, kategori, atau filter status Anda.'
+                                    : 'Tambahkan produk pertama lengkap dengan SKU, harga, dan varian opsional.'
                             }
                             className="rounded-none border-0"
                             action={
@@ -311,13 +311,13 @@ export default function ProductsIndex({
                                             });
                                         }}
                                     >
-                                        Clear filters
+                                        Hapus filter
                                     </Button>
                                 ) : canManage ? (
                                     <Button size="sm" asChild>
                                         <Link href={createProduct.url()}>
                                             <Plus className="size-4" />
-                                            Add product
+                                            Tambah produk
                                         </Link>
                                     </Button>
                                 ) : undefined
@@ -328,24 +328,24 @@ export default function ProductsIndex({
                             <Table>
                                 <TableHeader>
                                     <TableRow className="hover:bg-transparent">
-                                        <TableHead>Product</TableHead>
+                                        <TableHead>Produk</TableHead>
                                         <TableHead className="hidden sm:table-cell">
                                             SKU
                                         </TableHead>
                                         <TableHead className="hidden md:table-cell">
-                                            Category
+                                            Kategori
                                         </TableHead>
                                         <TableHead className="text-right">
-                                            Price
+                                            Harga
                                         </TableHead>
                                         <TableHead className="hidden text-right lg:table-cell">
-                                            Total stock
+                                            Total stok
                                         </TableHead>
                                         <TableHead>Status</TableHead>
                                         {canManage && (
                                             <TableHead className="w-12 text-right">
                                                 <span className="sr-only">
-                                                    Actions
+                                                    Aksi
                                                 </span>
                                             </TableHead>
                                         )}
@@ -384,7 +384,7 @@ export default function ProductsIndex({
                                                                     {
                                                                         product.variants_count
                                                                     }{' '}
-                                                                    variants
+                                                                    varian
                                                                 </Badge>
                                                             )}
                                                         </div>
@@ -415,7 +415,7 @@ export default function ProductsIndex({
                                                     )}
                                                 </p>
                                                 <p className="text-xs text-muted-foreground">
-                                                    Cost{' '}
+                                                    Modal{' '}
                                                     {formatCurrency(
                                                         product.cost_price,
                                                         currency,
@@ -436,7 +436,7 @@ export default function ProductsIndex({
                                                     </span>
                                                 ) : (
                                                     <span className="text-xs text-muted-foreground">
-                                                        Untracked
+                                                        Tidak dilacak
                                                     </span>
                                                 )}
                                             </TableCell>
@@ -463,7 +463,7 @@ export default function ProductsIndex({
                                                                 variant="ghost"
                                                                 size="icon"
                                                                 className="size-8"
-                                                                aria-label={`Actions for ${product.name}`}
+                                                                aria-label={`Aksi untuk ${product.name}`}
                                                             >
                                                                 <MoreHorizontal className="size-4" />
                                                             </Button>
@@ -481,7 +481,7 @@ export default function ProductsIndex({
                                                                     )}
                                                                 >
                                                                     <Pencil className="size-3.5" />
-                                                                    Edit product
+                                                                    Ubah produk
                                                                 </Link>
                                                             </DropdownMenuItem>
                                                             <DropdownMenuSeparator />
@@ -495,8 +495,8 @@ export default function ProductsIndex({
                                                                     }
                                                                 >
                                                                     <ArchiveRestore className="size-3.5" />
-                                                                    Restore
-                                                                    product
+                                                                    Pulihkan
+                                                                    produk
                                                                 </DropdownMenuItem>
                                                             ) : (
                                                                 <DropdownMenuItem
@@ -508,8 +508,8 @@ export default function ProductsIndex({
                                                                     }
                                                                 >
                                                                     <Archive className="size-3.5" />
-                                                                    Archive
-                                                                    product
+                                                                    Arsipkan
+                                                                    produk
                                                                 </DropdownMenuItem>
                                                             )}
                                                         </DropdownMenuContent>
@@ -533,13 +533,13 @@ export default function ProductsIndex({
                         setArchiveTarget(null);
                     }
                 }}
-                title="Archive product"
+                title="Arsipkan produk"
                 description={
                     archiveTarget
-                        ? `Archive "${archiveTarget.name}"? It will be hidden from the POS register while keeping all past sales and stock movement history intact.`
+                        ? `Arsipkan "${archiveTarget.name}"? Produk akan disembunyikan dari kasir (POS), sementara riwayat penjualan dan pergerakan stok tetap tersimpan.`
                         : ''
                 }
-                confirmLabel="Archive product"
+                confirmLabel="Arsipkan produk"
                 variant="destructive"
                 processing={archiving}
                 onConfirm={handleArchive}
@@ -551,6 +551,6 @@ export default function ProductsIndex({
 ProductsIndex.layout = {
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
-        { title: 'Products', href: productsIndex.url() },
+        { title: 'Produk', href: productsIndex.url() },
     ],
 };

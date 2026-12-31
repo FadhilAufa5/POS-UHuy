@@ -47,7 +47,7 @@ class UpdateCategoryRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.unique' => 'A category with this name already exists.',
+            'name.unique' => 'Kategori dengan nama ini sudah ada.',
         ];
     }
 }

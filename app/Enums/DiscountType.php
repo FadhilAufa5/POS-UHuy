@@ -11,9 +11,9 @@ enum DiscountType: string
     public function label(): string
     {
         return match ($this) {
-            self::None => 'No discount',
-            self::Fixed => 'Fixed amount',
-            self::Percent => 'Percentage',
+            self::None => 'Tanpa diskon',
+            self::Fixed => 'Nominal tetap',
+            self::Percent => 'Persentase',
         };
     }
 }

@@ -153,11 +153,11 @@ export default function CategoriesIndex({
 
     return (
         <>
-            <Head title="Categories" />
+            <Head title="Kategori" />
             <div className="flex flex-1 flex-col gap-6 px-4 py-6 md:px-6">
                 <PageHeader
-                    title="Categories"
-                    description={`Organize products into browsable groups for ${businessName}.`}
+                    title="Kategori"
+                    description={`Kelompokkan produk agar lebih mudah dicari di ${businessName}.`}
                     actions={
                         canManage ? (
                             <Button
@@ -166,7 +166,7 @@ export default function CategoriesIndex({
                                 data-test="create-category-button"
                             >
                                 <Plus className="size-4" />
-                                Add category
+                                Tambah kategori
                             </Button>
                         ) : undefined
                     }
@@ -186,12 +186,12 @@ export default function CategoriesIndex({
                             onChange={(event) =>
                                 setSearchValue(event.target.value)
                             }
-                            placeholder="Search categories..."
+                            placeholder="Cari kategori..."
                             className="h-9 pl-8 text-sm"
                         />
                     </div>
                     <Button type="submit" variant="outline" size="sm">
-                        Search
+                        Cari
                     </Button>
                 </form>
 
@@ -203,13 +203,13 @@ export default function CategoriesIndex({
                             icon={Tags}
                             title={
                                 filters.search
-                                    ? 'No matching categories'
-                                    : 'No categories yet'
+                                    ? 'Kategori tidak ditemukan'
+                                    : 'Belum ada kategori'
                             }
                             description={
                                 filters.search
-                                    ? 'Try a different search query.'
-                                    : 'Create categories like Beverages, Snacks, or Apparel to filter products faster.'
+                                    ? 'Coba kata kunci pencarian lain.'
+                                    : 'Buat kategori seperti Minuman, Camilan, atau Pakaian untuk mempercepat filter produk.'
                             }
                             className="rounded-none border-0"
                             action={
@@ -222,12 +222,12 @@ export default function CategoriesIndex({
                                             applySearch('');
                                         }}
                                     >
-                                        Clear search
+                                        Hapus pencarian
                                     </Button>
                                 ) : canManage ? (
                                     <Button size="sm" onClick={openCreate}>
                                         <Plus className="size-4" />
-                                        Add category
+                                        Tambah kategori
                                     </Button>
                                 ) : undefined
                             }
@@ -237,16 +237,16 @@ export default function CategoriesIndex({
                             <Table>
                                 <TableHeader>
                                     <TableRow className="hover:bg-transparent">
-                                        <TableHead>Category</TableHead>
+                                        <TableHead>Kategori</TableHead>
                                         <TableHead className="hidden md:table-cell">
-                                            Description
+                                            Deskripsi
                                         </TableHead>
-                                        <TableHead>Products</TableHead>
+                                        <TableHead>Produk</TableHead>
                                         <TableHead>Status</TableHead>
                                         {canManage && (
                                             <TableHead className="w-12 text-right">
                                                 <span className="sr-only">
-                                                    Actions
+                                                    Aksi
                                                 </span>
                                             </TableHead>
                                         )}
@@ -294,7 +294,7 @@ export default function CategoriesIndex({
                                                                 }
                                                             >
                                                                 <Pencil className="size-3.5" />
-                                                                Edit category
+                                                                Ubah kategori
                                                             </DropdownMenuItem>
                                                             <DropdownMenuSeparator />
                                                             <DropdownMenuItem
@@ -306,7 +306,7 @@ export default function CategoriesIndex({
                                                                 }
                                                             >
                                                                 <Trash2 className="size-3.5" />
-                                                                Delete
+                                                                Hapus
                                                             </DropdownMenuItem>
                                                         </DropdownMenuContent>
                                                     </DropdownMenu>
@@ -326,23 +326,23 @@ export default function CategoriesIndex({
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle>
-                            {editing ? 'Edit category' : 'Add category'}
+                            {editing ? 'Ubah kategori' : 'Tambah kategori'}
                         </DialogTitle>
                         <DialogDescription>
-                            Categories group products in your catalog and POS
-                            terminal.
+                            Kategori membantu mengelompokkan produk di katalog
+                            dan halaman kasir (POS).
                         </DialogDescription>
                     </DialogHeader>
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div className="grid gap-2">
-                            <Label htmlFor="cat-name">Name</Label>
+                            <Label htmlFor="cat-name">Nama</Label>
                             <Input
                                 id="cat-name"
                                 value={form.data.name}
                                 onChange={(event) =>
                                     form.setData('name', event.target.value)
                                 }
-                                placeholder="e.g. Beverages"
+                                placeholder="cth. Minuman"
                                 required
                             />
                             <InputError message={form.errors.name} />
@@ -350,9 +350,9 @@ export default function CategoriesIndex({
 
                         <div className="grid gap-2">
                             <Label htmlFor="cat-desc">
-                                Description{' '}
+                                Deskripsi{' '}
                                 <span className="text-muted-foreground">
-                                    (optional)
+                                    (opsional)
                                 </span>
                             </Label>
                             <Textarea
@@ -381,7 +381,7 @@ export default function CategoriesIndex({
                                 htmlFor="cat-active"
                                 className="cursor-pointer font-normal"
                             >
-                                Active in POS filters
+                                Aktif di filter Kasir (POS)
                             </Label>
                         </div>
 
@@ -392,11 +392,11 @@ export default function CategoriesIndex({
                                 onClick={() => setDialogOpen(false)}
                                 disabled={form.processing}
                             >
-                                Cancel
+                                Batal
                             </Button>
                             <Button type="submit" disabled={form.processing}>
                                 {form.processing && <Spinner />}
-                                {editing ? 'Save changes' : 'Create category'}
+                                {editing ? 'Simpan perubahan' : 'Buat kategori'}
                             </Button>
                         </DialogFooter>
                     </form>
@@ -410,13 +410,13 @@ export default function CategoriesIndex({
                         setDeleteTarget(null);
                     }
                 }}
-                title="Delete category"
+                title="Hapus kategori"
                 description={
                     deleteTarget
-                        ? `Delete "${deleteTarget.name}"? Products assigned to this category will stay in your catalog as uncategorized.`
+                        ? `Hapus "${deleteTarget.name}"? Produk dalam kategori ini tetap tersimpan di katalog tanpa kategori.`
                         : ''
                 }
-                confirmLabel="Delete category"
+                confirmLabel="Hapus kategori"
                 variant="destructive"
                 processing={deleting}
                 onConfirm={handleDelete}
@@ -428,6 +428,6 @@ export default function CategoriesIndex({
 CategoriesIndex.layout = {
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
-        { title: 'Categories', href: categoriesIndex.url() },
+        { title: 'Kategori', href: categoriesIndex.url() },
     ],
 };

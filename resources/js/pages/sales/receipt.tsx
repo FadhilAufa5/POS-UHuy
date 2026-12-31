@@ -21,18 +21,18 @@ type Props = {
 export default function SaleReceipt({ sale, business }: Props) {
     return (
         <>
-            <Head title={`Receipt ${sale.invoice_number}`} />
+            <Head title={`Struk ${sale.invoice_number}`} />
             <div className="flex min-h-svh flex-col items-center bg-background px-4 py-8 text-foreground print:bg-white print:p-0">
                 <div className="mb-6 flex w-full max-w-xs items-center justify-between gap-2 print:hidden">
                     <Button variant="outline" size="sm" asChild>
                         <Link href={showSale.url({ sale: sale.id })}>
                             <ArrowLeft className="size-3.5" />
-                            Back
+                            Kembali
                         </Link>
                     </Button>
                     <Button size="sm" onClick={() => window.print()}>
                         <Printer className="size-3.5" />
-                        Print
+                        Cetak
                     </Button>
                 </div>
 
@@ -56,32 +56,34 @@ export default function SaleReceipt({ sale, business }: Props) {
                         )}
                         {business.tax_number && (
                             <p className="text-[10px] text-neutral-500">
-                                Tax ID: {business.tax_number}
+                                NPWP: {business.tax_number}
                             </p>
                         )}
                     </header>
 
                     <div className="space-y-0.5 border-b border-dashed border-neutral-300 py-3 text-[11px]">
                         <div className="flex justify-between">
-                            <span>Invoice</span>
+                            <span>No. Struk</span>
                             <span className="font-semibold">
                                 {sale.invoice_number}
                             </span>
                         </div>
                         <div className="flex justify-between">
-                            <span>Date</span>
+                            <span>Tanggal</span>
                             <span>
                                 {sale.sold_at
-                                    ? new Date(sale.sold_at).toLocaleString()
+                                    ? new Date(sale.sold_at).toLocaleString(
+                                          'id-ID',
+                                      )
                                     : '—'}
                             </span>
                         </div>
                         <div className="flex justify-between">
-                            <span>Cashier</span>
+                            <span>Kasir</span>
                             <span>{sale.cashier_name}</span>
                         </div>
                         <div className="flex justify-between">
-                            <span>Customer</span>
+                            <span>Pelanggan</span>
                             <span>{sale.customer_name}</span>
                         </div>
                     </div>
@@ -127,7 +129,7 @@ export default function SaleReceipt({ sale, business }: Props) {
                         {sale.discount_amount > 0 && (
                             <div className="flex justify-between">
                                 <span>
-                                    Discount
+                                    Diskon
                                     {sale.discount_type === 'percent'
                                         ? ` (${sale.discount_value}%)`
                                         : ''}
@@ -143,7 +145,7 @@ export default function SaleReceipt({ sale, business }: Props) {
                         )}
                         {sale.tax_amount > 0 && (
                             <div className="flex justify-between">
-                                <span>Tax ({sale.tax_rate}%)</span>
+                                <span>Pajak ({sale.tax_rate}%)</span>
                                 <span>
                                     {formatCurrency(
                                         sale.tax_amount,
@@ -165,17 +167,17 @@ export default function SaleReceipt({ sale, business }: Props) {
 
                     <div className="space-y-1 py-3 text-[11px]">
                         <div className="flex justify-between">
-                            <span>Payment</span>
+                            <span>Pembayaran</span>
                             <span>{sale.payment_method_label}</span>
                         </div>
                         {sale.payment_reference && (
                             <div className="flex justify-between">
-                                <span>Reference</span>
+                                <span>Referensi</span>
                                 <span>{sale.payment_reference}</span>
                             </div>
                         )}
                         <div className="flex justify-between">
-                            <span>Paid</span>
+                            <span>Dibayar</span>
                             <span>
                                 {formatCurrency(
                                     sale.amount_paid,
@@ -185,7 +187,7 @@ export default function SaleReceipt({ sale, business }: Props) {
                         </div>
                         {sale.payment_method === 'cash' && (
                             <div className="flex justify-between font-semibold">
-                                <span>Change</span>
+                                <span>Kembalian</span>
                                 <span>
                                     {formatCurrency(
                                         sale.change_amount,
@@ -203,8 +205,8 @@ export default function SaleReceipt({ sale, business }: Props) {
                     )}
 
                     <footer className="border-t border-dashed border-neutral-300 pt-3 text-center text-[10px] text-neutral-500">
-                        <p>Thank you for your purchase!</p>
-                        <p className="mt-0.5">Powered by UHuy POS</p>
+                        <p>Terima kasih atas kunjungan Anda!</p>
+                        <p className="mt-0.5">Didukung oleh UHuy POS</p>
                     </footer>
                 </article>
             </div>

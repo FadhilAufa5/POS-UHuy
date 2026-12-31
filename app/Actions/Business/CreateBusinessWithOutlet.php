@@ -9,13 +9,19 @@ use App\Models\BusinessMembership;
 use App\Models\Outlet;
 use App\Models\User;
 use App\Notifications\BusinessActivityNotification;
+use App\Services\AuditLogger;
+use App\Services\SubscriptionService;
 use App\Support\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class CreateBusinessWithOutlet
 {
-    public function __construct(private readonly TenantContext $tenant) {}
+    public function __construct(
+        private readonly TenantContext $tenant,
+        private readonly SubscriptionService $subscriptions,
+        private readonly AuditLogger $audit,
+    ) {}
 
     /**
      * Create or finalize a business workspace, assign the user as owner, and create its primary outlet.
@@ -93,12 +99,30 @@ class CreateBusinessWithOutlet
                 ]);
             });
 
+            $this->subscriptions->provisionDefaultTrial($business);
+
             $user->forceFill(['current_business_id' => $business->id])->save();
+
+            $this->audit->log(
+                action: $existingDraft !== null ? 'business.onboarded' : 'business.created',
+                description: $existingDraft !== null
+                    ? "Menyelesaikan penyiapan untuk {$business->name}."
+                    : "Membuat bisnis {$business->name}.",
+                entity: $business,
+                newValues: [
+                    'name' => $business->name,
+                    'business_type' => $business->business_type->value,
+                    'country' => $business->country,
+                    'currency' => $business->currency,
+                ],
+                business: $business,
+                actor: $user,
+            );
 
             $user->notify(new BusinessActivityNotification(
                 businessId: $business->id,
-                title: $existingDraft !== null ? 'Onboarding complete' : 'New business created',
-                message: "{$business->name} is ready with its primary outlet. Invite your team or review roles next.",
+                title: $existingDraft !== null ? 'Penyiapan selesai' : 'Bisnis baru dibuat',
+                message: "{$business->name} siap digunakan bersama outlet utamanya. Undang tim Anda atau tinjau peran berikutnya.",
                 category: 'onboarding',
                 actionUrl: route('dashboard', absolute: false),
             ));

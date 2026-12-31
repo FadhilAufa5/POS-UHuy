@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CustomerController;
@@ -88,6 +89,7 @@ Route::middleware(['auth', 'verified', 'onboarded'])->group(function () {
     Route::delete('team/{membership}', [TeamMemberController::class, 'destroy'])->name('team.destroy');
 
     Route::get('roles', [RoleController::class, 'index'])->name('roles.index');
+    Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
 });
 
 require __DIR__.'/settings.php';

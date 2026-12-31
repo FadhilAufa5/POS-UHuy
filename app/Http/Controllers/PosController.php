@@ -128,7 +128,7 @@ class PosController extends Controller
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => "Sale {$sale->invoice_number} completed.",
+            'message' => "Transaksi {$sale->invoice_number} berhasil diselesaikan.",
         ]);
 
         return to_route('sales.show', ['sale' => $sale->id, 'completed' => 1]);

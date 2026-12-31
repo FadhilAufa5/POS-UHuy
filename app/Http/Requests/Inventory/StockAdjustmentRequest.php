@@ -55,8 +55,8 @@ class StockAdjustmentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'quantity_change.not_in' => 'Adjustment quantity cannot be zero.',
-            'reason.required' => 'Please enter a reason for this stock adjustment.',
+            'quantity_change.not_in' => 'Jumlah penyesuaian tidak boleh nol.',
+            'reason.required' => 'Silakan masukkan alasan untuk penyesuaian stok ini.',
         ];
     }
 }

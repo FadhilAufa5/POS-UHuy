@@ -31,8 +31,8 @@ export function ConfirmDialog({
     onOpenChange,
     title,
     description,
-    confirmLabel = 'Confirm',
-    cancelLabel = 'Cancel',
+    confirmLabel = 'Konfirmasi',
+    cancelLabel = 'Batal',
     variant = 'default',
     processing = false,
     requireText,
@@ -63,11 +63,11 @@ export function ConfirmDialog({
                         <Label htmlFor="confirm-dialog-input">
                             {requireTextLabel ?? (
                                 <>
-                                    Type{' '}
+                                    Ketik{' '}
                                     <span className="font-semibold text-foreground">
                                         {requireText}
                                     </span>{' '}
-                                    to confirm
+                                    untuk konfirmasi
                                 </>
                             )}
                         </Label>

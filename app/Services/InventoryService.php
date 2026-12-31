@@ -37,7 +37,7 @@ class InventoryService
     ): StockMovement {
         if ($quantity <= 0) {
             throw ValidationException::withMessages([
-                'quantity' => 'Stock-in quantity must be greater than zero.',
+                'quantity' => 'Jumlah stok masuk harus lebih dari nol.',
             ]);
         }
 
@@ -64,7 +64,7 @@ class InventoryService
                 referenceType: 'manual',
                 referenceId: null,
                 referenceCode: $referenceCode,
-                reason: $reason ?? 'Stock received',
+                reason: $reason ?? 'Stok masuk diterima',
                 notes: $notes,
                 errorField: 'quantity',
             );
@@ -82,7 +82,7 @@ class InventoryService
     ): StockMovement {
         if ($quantityChange === 0) {
             throw ValidationException::withMessages([
-                'quantity_change' => 'Adjustment quantity cannot be zero.',
+                'quantity_change' => 'Jumlah penyesuaian tidak boleh nol.',
             ]);
         }
 
@@ -137,10 +137,10 @@ class InventoryService
             referenceType: 'sale',
             referenceId: $saleId,
             referenceCode: $invoiceNumber,
-            reason: "POS sale {$invoiceNumber}",
+            reason: "Penjualan POS {$invoiceNumber}",
             notes: null,
             errorField: 'items',
-            insufficientMessage: "Insufficient stock for {$label} at {$outlet->name}.",
+            insufficientMessage: "Stok tidak mencukupi untuk {$label} di {$outlet->name}.",
         );
     }
 
@@ -161,7 +161,7 @@ class InventoryService
     ): array {
         if ($countedQuantity < 0) {
             throw ValidationException::withMessages([
-                'items' => 'Counted quantity cannot be negative.',
+                'items' => 'Jumlah hasil hitung tidak boleh negatif.',
             ]);
         }
 
@@ -188,7 +188,7 @@ class InventoryService
             referenceType: 'opname',
             referenceId: $opnameId,
             referenceCode: $opnameCode,
-            reason: "Stock opname {$opnameCode}",
+            reason: "Stok opname {$opnameCode}",
             notes: $notes,
             errorField: 'items',
             prelockedStock: $stock,
@@ -206,20 +206,17 @@ class InventoryService
         Product $product,
         ?ProductVariant $variant,
     ): InventoryStock {
-        $itemKey = InventoryStock::makeItemKey($product->id, $variant?->id);
-        $defaultMin = $variant !== null ? $variant->min_stock : $product->min_stock;
-
-        $stock = InventoryStock::query()
-            ->where('outlet_id', $outlet->id)
-            ->where('item_key', $itemKey)
-            ->lockForUpdate()
-            ->first();
-
-        if ($stock !== null) {
-            return $stock;
+        if ($variant !== null && $variant->product_id !== $product->id) {
+            throw ValidationException::withMessages([
+                'product_variant_id' => 'Varian yang dipilih tidak termasuk dalam produk ini.',
+            ]);
         }
 
-        return InventoryStock::create([
+        $itemKey = InventoryStock::makeItemKey($product->id, $variant?->id);
+        $defaultMin = $variant !== null ? $variant->min_stock : $product->min_stock;
+        $now = now();
+
+        InventoryStock::query()->insertOrIgnore([
             'business_id' => $outlet->business_id,
             'outlet_id' => $outlet->id,
             'product_id' => $product->id,
@@ -227,26 +224,44 @@ class InventoryService
             'item_key' => $itemKey,
             'quantity' => 0,
             'min_stock' => $defaultMin,
+            'created_at' => $now,
+            'updated_at' => $now,
         ]);
+
+        return InventoryStock::query()
+            ->where('outlet_id', $outlet->id)
+            ->where('item_key', $itemKey)
+            ->lockForUpdate()
+            ->firstOrFail();
     }
 
     public function ensureStockRow(Outlet $outlet, Product $product, ?ProductVariant $variant): InventoryStock
     {
-        $itemKey = InventoryStock::makeItemKey($product->id, $variant?->id);
+        if ($variant !== null && $variant->product_id !== $product->id) {
+            throw ValidationException::withMessages([
+                'product_variant_id' => 'Varian yang dipilih tidak termasuk dalam produk ini.',
+            ]);
+        }
 
-        return InventoryStock::query()->firstOrCreate(
-            [
-                'outlet_id' => $outlet->id,
-                'item_key' => $itemKey,
-            ],
-            [
-                'business_id' => $outlet->business_id,
-                'product_id' => $product->id,
-                'product_variant_id' => $variant?->id,
-                'quantity' => 0,
-                'min_stock' => $variant !== null ? $variant->min_stock : $product->min_stock,
-            ],
-        );
+        $itemKey = InventoryStock::makeItemKey($product->id, $variant?->id);
+        $now = now();
+
+        InventoryStock::query()->insertOrIgnore([
+            'business_id' => $outlet->business_id,
+            'outlet_id' => $outlet->id,
+            'product_id' => $product->id,
+            'product_variant_id' => $variant?->id,
+            'item_key' => $itemKey,
+            'quantity' => 0,
+            'min_stock' => $variant !== null ? $variant->min_stock : $product->min_stock,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
+        return InventoryStock::query()
+            ->where('outlet_id', $outlet->id)
+            ->where('item_key', $itemKey)
+            ->firstOrFail();
     }
 
     private function applyDelta(
@@ -268,7 +283,7 @@ class InventoryService
     ): StockMovement {
         if ($variant !== null && $variant->product_id !== $product->id) {
             throw ValidationException::withMessages([
-                $errorField => 'The selected variant does not belong to this product.',
+                $errorField => 'Varian yang dipilih tidak termasuk dalam produk ini.',
             ]);
         }
 
@@ -278,7 +293,7 @@ class InventoryService
 
         if ($after < 0) {
             throw ValidationException::withMessages([
-                $errorField => $insufficientMessage ?? "Insufficient stock. Available quantity is {$before}.",
+                $errorField => $insufficientMessage ?? "Stok tidak mencukupi. Jumlah tersedia adalah {$before}.",
             ]);
         }
 
@@ -327,8 +342,8 @@ class InventoryService
                 foreach ($recipients as $membership) {
                     $membership->user->notify(new BusinessActivityNotification(
                         businessId: $businessId,
-                        title: 'Low stock alert',
-                        message: "{$itemLabel} at {$outletName} is down to {$after} (minimum {$minStock}).",
+                        title: 'Peringatan stok menipis',
+                        message: "{$itemLabel} di {$outletName} tersisa {$after} (minimum {$minStock}).",
                         category: 'inventory',
                         actionUrl: route('inventory.index', ['filter' => 'low_stock'], absolute: false),
                     ));

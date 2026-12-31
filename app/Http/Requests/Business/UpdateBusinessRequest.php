@@ -59,7 +59,7 @@ class UpdateBusinessRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'business_type.in' => 'Please select an available business type for this MVP.',
+            'business_type.in' => 'Silakan pilih jenis bisnis yang tersedia saat ini.',
         ];
     }
 }

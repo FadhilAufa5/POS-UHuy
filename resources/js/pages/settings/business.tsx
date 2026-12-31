@@ -118,22 +118,23 @@ export default function BusinessSettings({
 
     return (
         <>
-            <Head title="Business settings" />
+            <Head title="Pengaturan bisnis" />
 
             <div className="space-y-6">
                 <Heading
                     variant="small"
-                    title="Business profile"
-                    description="Configure your active business identity, regional settings, and contact information."
+                    title="Profil bisnis"
+                    description="Atur identitas bisnis aktif, preferensi wilayah, dan informasi kontak."
                 />
 
                 {!canUpdate && (
                     <Alert>
                         <Lock className="size-4" />
-                        <AlertTitle>Read-only access</AlertTitle>
+                        <AlertTitle>Akses hanya baca</AlertTitle>
                         <AlertDescription>
-                            Your current role can view business settings, but
-                            only an Owner or Manager can modify them.
+                            Peran Anda saat ini dapat melihat pengaturan bisnis,
+                            tetapi hanya Pemilik atau Manajer yang dapat
+                            mengubahnya.
                         </AlertDescription>
                     </Alert>
                 )}
@@ -141,7 +142,7 @@ export default function BusinessSettings({
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="grid gap-2">
-                            <Label htmlFor="biz-name">Business name</Label>
+                            <Label htmlFor="biz-name">Nama bisnis</Label>
                             <Input
                                 id="biz-name"
                                 value={form.data.name}
@@ -155,7 +156,7 @@ export default function BusinessSettings({
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="biz-type">Business type</Label>
+                            <Label htmlFor="biz-type">Jenis bisnis</Label>
                             <Select
                                 value={form.data.business_type}
                                 disabled={!canUpdate}
@@ -183,7 +184,7 @@ export default function BusinessSettings({
                                                         variant="secondary"
                                                         className="px-1.5 py-0 text-[10px]"
                                                     >
-                                                        Soon
+                                                        Segera
                                                     </Badge>
                                                 )}
                                             </span>
@@ -197,7 +198,9 @@ export default function BusinessSettings({
 
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="grid gap-2">
-                            <Label htmlFor="biz-legal">Legal name</Label>
+                            <Label htmlFor="biz-legal">
+                                Nama resmi / badan usaha
+                            </Label>
                             <Input
                                 id="biz-legal"
                                 value={form.data.legal_name}
@@ -213,7 +216,7 @@ export default function BusinessSettings({
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="biz-tax">Tax ID / NPWP</Label>
+                            <Label htmlFor="biz-tax">NPWP / Tax ID</Label>
                             <Input
                                 id="biz-tax"
                                 value={form.data.tax_number}
@@ -230,7 +233,7 @@ export default function BusinessSettings({
 
                         <div className="grid gap-2">
                             <Label htmlFor="biz-tax-rate">
-                                Default tax rate (%)
+                                Tarif pajak bawaan (%)
                             </Label>
                             <Input
                                 id="biz-tax-rate"
@@ -265,7 +268,7 @@ export default function BusinessSettings({
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="biz-phone">Phone</Label>
+                            <Label htmlFor="biz-phone">Telepon</Label>
                             <Input
                                 id="biz-phone"
                                 value={form.data.phone}
@@ -279,7 +282,7 @@ export default function BusinessSettings({
                     </div>
 
                     <div className="grid gap-2">
-                        <Label htmlFor="biz-address">Address</Label>
+                        <Label htmlFor="biz-address">Alamat</Label>
                         <Textarea
                             id="biz-address"
                             value={form.data.address}
@@ -294,7 +297,7 @@ export default function BusinessSettings({
 
                     <div className="grid gap-4 sm:grid-cols-3">
                         <div className="grid gap-2">
-                            <Label htmlFor="biz-city">City</Label>
+                            <Label htmlFor="biz-city">Kota</Label>
                             <Input
                                 id="biz-city"
                                 value={form.data.city}
@@ -305,7 +308,7 @@ export default function BusinessSettings({
                             />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="biz-state">State / Province</Label>
+                            <Label htmlFor="biz-state">Provinsi</Label>
                             <Input
                                 id="biz-state"
                                 value={form.data.state}
@@ -316,7 +319,7 @@ export default function BusinessSettings({
                             />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="biz-postal">Postal code</Label>
+                            <Label htmlFor="biz-postal">Kode pos</Label>
                             <Input
                                 id="biz-postal"
                                 value={form.data.postal_code}
@@ -333,7 +336,7 @@ export default function BusinessSettings({
 
                     <div className="grid gap-4 border-t border-border pt-5 sm:grid-cols-3">
                         <div className="grid gap-2">
-                            <Label htmlFor="biz-country">Country</Label>
+                            <Label htmlFor="biz-country">Negara</Label>
                             <Select
                                 value={form.data.country}
                                 disabled={!canUpdate}
@@ -362,7 +365,7 @@ export default function BusinessSettings({
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="biz-currency">Currency</Label>
+                            <Label htmlFor="biz-currency">Mata uang</Label>
                             <Select
                                 value={form.data.currency}
                                 disabled={!canUpdate}
@@ -391,7 +394,7 @@ export default function BusinessSettings({
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="biz-timezone">Timezone</Label>
+                            <Label htmlFor="biz-timezone">Zona waktu</Label>
                             <Select
                                 value={form.data.timezone}
                                 disabled={!canUpdate}
@@ -428,11 +431,11 @@ export default function BusinessSettings({
                                 data-test="save-business-button"
                             >
                                 {form.processing && <Spinner />}
-                                Save changes
+                                Simpan perubahan
                             </Button>
                             {form.recentlySuccessful && (
                                 <span className="text-xs text-muted-foreground">
-                                    Saved
+                                    Tersimpan
                                 </span>
                             )}
                         </div>
@@ -444,8 +447,8 @@ export default function BusinessSettings({
                 <div className="space-y-4 border-t border-border pt-8">
                     <Heading
                         variant="small"
-                        title="Delete business"
-                        description="Archive this business workspace and revoke member access. You will be switched to another business or onboarding."
+                        title="Hapus bisnis"
+                        description="Arsipkan ruang kerja bisnis ini dan cabut akses seluruh anggota. Anda akan diarahkan ke bisnis lain atau halaman penyiapan."
                     />
                     <Button
                         type="button"
@@ -458,7 +461,7 @@ export default function BusinessSettings({
                         }}
                         data-test="open-delete-business-button"
                     >
-                        Delete {business.name}
+                        Hapus {business.name}
                     </Button>
                 </div>
             )}
@@ -466,21 +469,21 @@ export default function BusinessSettings({
             <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
-                        <DialogTitle>Delete {business.name}?</DialogTitle>
+                        <DialogTitle>Hapus {business.name}?</DialogTitle>
                         <DialogDescription>
-                            This archives the business workspace and removes
-                            access for all team members. Enter the business name
-                            and your current password to confirm.
+                            Tindakan ini akan mengarsipkan ruang kerja bisnis
+                            dan mencabut akses seluruh anggota tim. Masukkan
+                            nama bisnis dan kata sandi Anda untuk konfirmasi.
                         </DialogDescription>
                     </DialogHeader>
                     <form onSubmit={handleDelete} className="space-y-4">
                         <div className="grid gap-2">
                             <Label htmlFor="delete-biz-name">
-                                Type{' '}
+                                Ketik{' '}
                                 <span className="font-semibold text-foreground">
                                     {business.name}
                                 </span>{' '}
-                                to confirm
+                                untuk konfirmasi
                             </Label>
                             <Input
                                 id="delete-biz-name"
@@ -501,7 +504,7 @@ export default function BusinessSettings({
 
                         <div className="grid gap-2">
                             <Label htmlFor="delete-biz-password">
-                                Your password
+                                Kata sandi Anda
                             </Label>
                             <PasswordInput
                                 id="delete-biz-password"
@@ -525,7 +528,7 @@ export default function BusinessSettings({
                                 onClick={() => setDeleteOpen(false)}
                                 disabled={deleteForm.processing}
                             >
-                                Cancel
+                                Batal
                             </Button>
                             <Button
                                 type="submit"
@@ -537,7 +540,7 @@ export default function BusinessSettings({
                                 }
                             >
                                 {deleteForm.processing && <Spinner />}
-                                Delete business
+                                Hapus bisnis
                             </Button>
                         </DialogFooter>
                     </form>
@@ -548,5 +551,5 @@ export default function BusinessSettings({
 }
 
 BusinessSettings.layout = {
-    breadcrumbs: [{ title: 'Business settings', href: editBusiness() }],
+    breadcrumbs: [{ title: 'Pengaturan bisnis', href: editBusiness() }],
 };

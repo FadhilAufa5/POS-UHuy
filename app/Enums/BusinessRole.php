@@ -12,20 +12,20 @@ enum BusinessRole: string
     public function label(): string
     {
         return match ($this) {
-            self::Owner => 'Owner',
-            self::Manager => 'Manager',
-            self::Cashier => 'Cashier',
-            self::Staff => 'Staff',
+            self::Owner => 'Pemilik',
+            self::Manager => 'Manajer',
+            self::Cashier => 'Kasir',
+            self::Staff => 'Staf',
         };
     }
 
     public function description(): string
     {
         return match ($this) {
-            self::Owner => 'Full administrative control, including business deletion and owner management.',
-            self::Manager => 'Manages outlets, team members, catalog, inventory, and reports.',
-            self::Cashier => 'Operates the POS register, views sales, and manages customers.',
-            self::Staff => 'Day-to-day operational access to outlets, products, and stock levels.',
+            self::Owner => 'Kontrol administratif penuh, termasuk penghapusan bisnis dan pengelolaan pemilik.',
+            self::Manager => 'Mengelola outlet, anggota tim, katalog, inventori, dan laporan.',
+            self::Cashier => 'Mengoperasikan kasir (POS), melihat penjualan, dan mengelola pelanggan.',
+            self::Staff => 'Akses operasional harian untuk outlet, produk, dan stok barang.',
         };
     }
 
@@ -44,6 +44,8 @@ enum BusinessRole: string
                 Permission::TeamView,
                 Permission::TeamManage,
                 Permission::RolesView,
+                Permission::AuditView,
+                Permission::BillingView,
                 Permission::PosOperate,
                 Permission::SalesView,
                 Permission::SalesRefund,

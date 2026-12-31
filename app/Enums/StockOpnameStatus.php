@@ -11,9 +11,9 @@ enum StockOpnameStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Draft => 'Draft',
-            self::Completed => 'Completed',
-            self::Cancelled => 'Cancelled',
+            self::Draft => 'Draf',
+            self::Completed => 'Selesai',
+            self::Cancelled => 'Dibatalkan',
         };
     }
 }

@@ -14,31 +14,31 @@ import { dashboard, login, register } from '@/routes';
 const pillars = [
     {
         icon: Building2,
-        title: 'Multi-business by design',
+        title: 'Multi-bisnis sejak awal',
         description:
-            'Run multiple brands or stores under one account with strict tenant isolation on every record.',
+            'Kelola berbagai merek atau toko dalam satu akun dengan isolasi data tenant yang ketat di setiap catatan.',
     },
     {
         icon: Store,
-        title: 'Multi-outlet ready',
+        title: 'Siap multi-outlet',
         description:
-            'Organize locations, branch codes, and your primary flagship store from day one.',
+            'Atur lokasi, kode cabang, dan toko utama Anda sejak hari pertama.',
     },
     {
         icon: Users,
-        title: 'Role-based team access',
+        title: 'Akses tim berbasis peran',
         description:
-            'Give Owners, Managers, Cashiers, and Staff exactly the permissions they need.',
+            'Berikan hak akses yang tepat bagi Pemilik, Manajer, Kasir, dan Staf sesuai tugasnya.',
     },
 ];
 
 const roadmap = [
-    'Workspace & responsive shell',
-    'Auth, verification & guided onboarding',
-    'Shared-DB multi-tenancy & RBAC',
-    'Products & catalog (next)',
-    'Inventory & stock transfers (next)',
-    'POS register & customer tracking (next)',
+    'Ruang kerja & tampilan responsif',
+    'Autentikasi, verifikasi & penyiapan bisnis',
+    'Multi-tenancy basis data bersama & RBAC',
+    'Manajemen produk & katalog',
+    'Inventori, pergerakan stok & opname',
+    'Kasir (POS), pelanggan & struk',
 ];
 
 export default function Welcome() {
@@ -46,7 +46,7 @@ export default function Welcome() {
 
     return (
         <>
-            <Head title="UHuy POS — One platform. Every business." />
+            <Head title="UHuy POS — Satu platform. Setiap bisnis." />
             <div className="flex min-h-svh flex-col bg-background text-foreground">
                 <header className="sticky top-0 z-20 border-b border-border/80 bg-background/90 backdrop-blur-sm">
                     <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
@@ -66,18 +66,18 @@ export default function Welcome() {
                             {auth.user ? (
                                 <Button size="sm" asChild>
                                     <Link href={dashboard()}>
-                                        Open dashboard
+                                        Buka dashboard
                                         <ArrowRight className="size-3.5" />
                                     </Link>
                                 </Button>
                             ) : (
                                 <>
                                     <Button variant="ghost" size="sm" asChild>
-                                        <Link href={login()}>Log in</Link>
+                                        <Link href={login()}>Masuk</Link>
                                     </Button>
                                     <Button size="sm" asChild>
                                         <Link href={register()}>
-                                            Get started
+                                            Mulai sekarang
                                             <ArrowRight className="size-3.5" />
                                         </Link>
                                     </Button>
@@ -92,23 +92,23 @@ export default function Welcome() {
                         <div className="max-w-2xl space-y-6">
                             <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
                                 <ShieldCheck className="size-3.5 text-foreground" />
-                                One platform. Every business.
+                                Satu platform. Setiap bisnis.
                             </p>
                             <h1 className="text-3xl font-semibold tracking-tight text-balance text-foreground sm:text-5xl sm:leading-[1.1]">
-                                Simple, dependable operations for growing
-                                businesses.
+                                Operasional sederhana dan andal untuk bisnis
+                                yang bertumbuh.
                             </h1>
                             <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-                                UHuy POS helps retail stores and general
-                                businesses manage outlets, teams, permissions,
-                                and daily point-of-sale workflows from one calm,
-                                secure workspace.
+                                UHuy POS membantu toko ritel dan usaha umum
+                                mengelola outlet, tim, hak akses, stok, dan
+                                transaksi kasir harian dari satu ruang kerja
+                                yang tenang dan aman.
                             </p>
                             <div className="flex flex-wrap items-center gap-3 pt-1">
                                 {auth.user ? (
                                     <Button size="lg" asChild>
                                         <Link href={dashboard()}>
-                                            Go to workspace
+                                            Buka ruang kerja
                                             <ArrowRight className="size-4" />
                                         </Link>
                                     </Button>
@@ -116,7 +116,7 @@ export default function Welcome() {
                                     <>
                                         <Button size="lg" asChild>
                                             <Link href={register()}>
-                                                Create free workspace
+                                                Buat ruang kerja gratis
                                                 <ArrowRight className="size-4" />
                                             </Link>
                                         </Button>
@@ -126,7 +126,7 @@ export default function Welcome() {
                                             asChild
                                         >
                                             <Link href={login()}>
-                                                Sign in to account
+                                                Masuk ke akun
                                             </Link>
                                         </Button>
                                     </>
@@ -155,13 +155,13 @@ export default function Welcome() {
                         <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-14 sm:px-6 md:grid-cols-12 md:items-start">
                             <div className="space-y-2 md:col-span-5">
                                 <h2 className="text-lg font-semibold tracking-tight text-foreground">
-                                    Built on a solid multi-tenant foundation
+                                    Dibangun di atas fondasi multi-tenant yang
+                                    kokoh
                                 </h2>
                                 <p className="text-sm leading-relaxed text-muted-foreground">
-                                    Every business record is isolated on the
-                                    backend, ready to expand smoothly from
-                                    retail and general commerce into F&amp;B and
-                                    service workflows.
+                                    Setiap data bisnis terisolasi di backend,
+                                    siap berkembang mulus dari usaha ritel dan
+                                    umum ke F&amp;B maupun bisnis jasa.
                                 </p>
                             </div>
                             <ul className="grid gap-3 sm:grid-cols-2 md:col-span-7">
@@ -207,9 +207,9 @@ export default function Welcome() {
                     <div className="mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-2 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:px-6">
                         <span>
                             &copy; {new Date().getFullYear()}{' '}
-                            {name || 'UHuy POS'}. All rights reserved.
+                            {name || 'UHuy POS'}. Hak cipta dilindungi.
                         </span>
-                        <span>One platform. Every business.</span>
+                        <span>Satu platform. Setiap bisnis.</span>
                     </div>
                 </footer>
             </div>

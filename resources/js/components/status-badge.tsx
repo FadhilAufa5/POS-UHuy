@@ -34,8 +34,8 @@ export function RoleBadge({
 
 export function StatusBadge({
     active,
-    activeLabel = 'Active',
-    inactiveLabel = 'Inactive',
+    activeLabel = 'Aktif',
+    inactiveLabel = 'Nonaktif',
     className,
 }: {
     active: boolean;

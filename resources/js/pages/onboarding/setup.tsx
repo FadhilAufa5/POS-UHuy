@@ -73,18 +73,18 @@ type Props = {
 const stepMeta = [
     {
         number: 1,
-        title: 'Business basics',
-        description: 'Name and business type',
+        title: 'Dasar bisnis',
+        description: 'Nama dan jenis bisnis',
     },
     {
         number: 2,
-        title: 'Business profile',
-        description: 'Contact & regional defaults',
+        title: 'Profil bisnis',
+        description: 'Kontak & preferensi wilayah',
     },
     {
         number: 3,
-        title: 'First outlet',
-        description: 'Primary store location',
+        title: 'Outlet pertama',
+        description: 'Lokasi toko utama',
     },
 ];
 
@@ -153,14 +153,14 @@ export default function OnboardingSetup({
 
         if (currentStep === 1) {
             if (!data.name.trim()) {
-                nextErrors.name = 'Please enter your business name.';
+                nextErrors.name = 'Silakan masukkan nama bisnis Anda.';
             }
             const chosenType = businessTypes.find(
                 (item) => item.value === data.business_type,
             );
             if (!chosenType || !chosenType.available) {
                 nextErrors.business_type =
-                    'Please select an available business type.';
+                    'Silakan pilih jenis bisnis yang tersedia.';
             }
         }
 
@@ -169,22 +169,22 @@ export default function OnboardingSetup({
                 data.email.trim() !== '' &&
                 !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())
             ) {
-                nextErrors.email = 'Please enter a valid email address.';
+                nextErrors.email = 'Silakan masukkan alamat email yang valid.';
             }
         }
 
         if (currentStep === 3) {
             if (!data.outlet_name.trim()) {
                 nextErrors.outlet_name =
-                    'Please enter a name for your first outlet.';
+                    'Silakan masukkan nama untuk outlet pertama Anda.';
             }
             const normalizedCode = data.outlet_code.trim().toUpperCase();
             if (!normalizedCode) {
                 nextErrors.outlet_code =
-                    'Please enter a short code for your first outlet.';
+                    'Silakan masukkan kode singkat untuk outlet pertama Anda.';
             } else if (!/^[A-Z0-9-]+$/.test(normalizedCode)) {
                 nextErrors.outlet_code =
-                    'Outlet code may only contain uppercase letters, numbers, and hyphens.';
+                    'Kode outlet hanya boleh berisi huruf kapital, angka, dan tanda hubung.';
             }
         }
 
@@ -243,7 +243,7 @@ export default function OnboardingSetup({
         <>
             <Head
                 title={
-                    isOnboarding ? 'Set up your business' : 'Add new business'
+                    isOnboarding ? 'Siapkan bisnis Anda' : 'Tambah bisnis baru'
                 }
             />
             <div className="flex min-h-svh flex-col bg-background text-foreground">
@@ -267,14 +267,14 @@ export default function OnboardingSetup({
                             >
                                 <Link href={logout()} as="button">
                                     <LogOut className="size-3.5" />
-                                    Log out
+                                    Keluar
                                 </Link>
                             </Button>
                         ) : (
                             <Button variant="ghost" size="sm" asChild>
                                 <Link href={dashboard()}>
                                     <ArrowLeft className="size-3.5" />
-                                    Back to dashboard
+                                    Kembali ke dashboard
                                 </Link>
                             </Button>
                         )}
@@ -285,19 +285,19 @@ export default function OnboardingSetup({
                     <div className="mb-8 space-y-1.5">
                         <h1 className="text-2xl font-semibold tracking-tight">
                             {isOnboarding
-                                ? 'Set up your business'
-                                : 'Create a new business'}
+                                ? 'Siapkan bisnis Anda'
+                                : 'Buat bisnis baru'}
                         </h1>
                         <p className="text-sm text-muted-foreground">
                             {isOnboarding
-                                ? 'Complete these three quick steps to prepare your UHuy POS workspace.'
-                                : 'Add another isolated business workspace with its own outlets and team.'}
+                                ? 'Selesaikan tiga langkah singkat berikut untuk menyiapkan ruang kerja UHuy POS Anda.'
+                                : 'Tambahkan ruang kerja bisnis baru yang terisolasi lengkap dengan outlet dan timnya sendiri.'}
                         </p>
                     </div>
 
                     <ol
                         className="mb-8 grid grid-cols-3 gap-2 sm:gap-4"
-                        aria-label="Setup steps"
+                        aria-label="Langkah penyiapan"
                     >
                         {stepMeta.map((item) => {
                             const isActive = step === item.number;
@@ -363,7 +363,7 @@ export default function OnboardingSetup({
                                 <>
                                     <div className="grid gap-2">
                                         <Label htmlFor="business-name">
-                                            Business name
+                                            Nama bisnis
                                         </Label>
                                         <Input
                                             id="business-name"
@@ -378,7 +378,7 @@ export default function OnboardingSetup({
                                                     name: undefined,
                                                 }));
                                             }}
-                                            placeholder="e.g. UHuy Mart"
+                                            placeholder="cth. UHuy Mart"
                                             autoFocus
                                         />
                                         <InputError
@@ -388,11 +388,11 @@ export default function OnboardingSetup({
 
                                     <div className="grid gap-3">
                                         <div className="space-y-0.5">
-                                            <Label>Business type</Label>
+                                            <Label>Jenis bisnis</Label>
                                             <p className="text-xs text-muted-foreground">
-                                                Choose the model that fits your
-                                                business today. More types are
-                                                coming soon.
+                                                Pilih model yang paling sesuai
+                                                dengan bisnis Anda saat ini.
+                                                Jenis bisnis lain segera hadir.
                                             </p>
                                         </div>
 
@@ -453,7 +453,7 @@ export default function OnboardingSetup({
                                                                     variant="secondary"
                                                                     className="text-[10px]"
                                                                 >
-                                                                    Coming soon
+                                                                    Segera hadir
                                                                 </Badge>
                                                             )}
                                                         </div>
@@ -483,9 +483,9 @@ export default function OnboardingSetup({
                                     <div className="grid gap-4 sm:grid-cols-2">
                                         <div className="grid gap-2">
                                             <Label htmlFor="legal-name">
-                                                Legal name{' '}
+                                                Nama resmi{' '}
                                                 <span className="text-muted-foreground">
-                                                    (optional)
+                                                    (opsional)
                                                 </span>
                                             </Label>
                                             <Input
@@ -505,9 +505,9 @@ export default function OnboardingSetup({
                                         </div>
                                         <div className="grid gap-2">
                                             <Label htmlFor="tax-number">
-                                                Tax ID / NPWP{' '}
+                                                NPWP / Tax ID{' '}
                                                 <span className="text-muted-foreground">
-                                                    (optional)
+                                                    (opsional)
                                                 </span>
                                             </Label>
                                             <Input
@@ -530,7 +530,7 @@ export default function OnboardingSetup({
                                     <div className="grid gap-4 sm:grid-cols-2">
                                         <div className="grid gap-2">
                                             <Label htmlFor="business-email">
-                                                Business email
+                                                Email bisnis
                                             </Label>
                                             <Input
                                                 id="business-email"
@@ -542,7 +542,7 @@ export default function OnboardingSetup({
                                                         event.target.value,
                                                     )
                                                 }
-                                                placeholder="hello@business.com"
+                                                placeholder="halo@bisnis.com"
                                             />
                                             <InputError
                                                 message={getError('email')}
@@ -550,7 +550,7 @@ export default function OnboardingSetup({
                                         </div>
                                         <div className="grid gap-2">
                                             <Label htmlFor="business-phone">
-                                                Phone number
+                                                Nomor telepon
                                             </Label>
                                             <Input
                                                 id="business-phone"
@@ -571,7 +571,7 @@ export default function OnboardingSetup({
 
                                     <div className="grid gap-2">
                                         <Label htmlFor="business-address">
-                                            Street address
+                                            Alamat lengkap
                                         </Label>
                                         <Textarea
                                             id="business-address"
@@ -593,7 +593,7 @@ export default function OnboardingSetup({
                                     <div className="grid gap-4 sm:grid-cols-3">
                                         <div className="grid gap-2">
                                             <Label htmlFor="business-city">
-                                                City
+                                                Kota
                                             </Label>
                                             <Input
                                                 id="business-city"
@@ -612,7 +612,7 @@ export default function OnboardingSetup({
                                         </div>
                                         <div className="grid gap-2">
                                             <Label htmlFor="business-state">
-                                                State / Province
+                                                Provinsi
                                             </Label>
                                             <Input
                                                 id="business-state"
@@ -631,7 +631,7 @@ export default function OnboardingSetup({
                                         </div>
                                         <div className="grid gap-2">
                                             <Label htmlFor="business-postal">
-                                                Postal code
+                                                Kode pos
                                             </Label>
                                             <Input
                                                 id="business-postal"
@@ -655,7 +655,7 @@ export default function OnboardingSetup({
                                     <div className="grid gap-4 border-t border-border pt-5 sm:grid-cols-3">
                                         <div className="grid gap-2">
                                             <Label htmlFor="country">
-                                                Country
+                                                Negara
                                             </Label>
                                             <Select
                                                 value={data.country}
@@ -688,7 +688,7 @@ export default function OnboardingSetup({
                                         </div>
                                         <div className="grid gap-2">
                                             <Label htmlFor="currency">
-                                                Currency
+                                                Mata uang
                                             </Label>
                                             <Select
                                                 value={data.currency}
@@ -721,7 +721,7 @@ export default function OnboardingSetup({
                                         </div>
                                         <div className="grid gap-2">
                                             <Label htmlFor="timezone">
-                                                Timezone
+                                                Zona waktu
                                             </Label>
                                             <Select
                                                 value={data.timezone}
@@ -761,7 +761,7 @@ export default function OnboardingSetup({
                                     <div className="grid gap-4 sm:grid-cols-3">
                                         <div className="grid gap-2 sm:col-span-2">
                                             <Label htmlFor="outlet-name">
-                                                Outlet name
+                                                Nama outlet
                                             </Label>
                                             <Input
                                                 id="outlet-name"
@@ -776,7 +776,7 @@ export default function OnboardingSetup({
                                                         outlet_name: undefined,
                                                     }));
                                                 }}
-                                                placeholder="Main Store"
+                                                placeholder="Toko Utama"
                                             />
                                             <InputError
                                                 message={getError(
@@ -786,7 +786,7 @@ export default function OnboardingSetup({
                                         </div>
                                         <div className="grid gap-2">
                                             <Label htmlFor="outlet-code">
-                                                Outlet code
+                                                Kode outlet
                                             </Label>
                                             <Input
                                                 id="outlet-code"
@@ -830,12 +830,13 @@ export default function OnboardingSetup({
                                                 htmlFor="outlet-same-address"
                                                 className="cursor-pointer font-medium"
                                             >
-                                                Same address &amp; phone as
-                                                business profile
+                                                Alamat &amp; telepon sama dengan
+                                                profil bisnis
                                             </Label>
                                             <p className="text-xs text-muted-foreground">
-                                                You can edit this outlet or add
-                                                more branches anytime.
+                                                Anda dapat mengubah outlet ini
+                                                atau menambah cabang lain kapan
+                                                saja.
                                             </p>
                                         </div>
                                     </div>
@@ -844,7 +845,7 @@ export default function OnboardingSetup({
                                         <div className="space-y-4">
                                             <div className="grid gap-2">
                                                 <Label htmlFor="outlet-phone">
-                                                    Outlet phone
+                                                    Telepon outlet
                                                 </Label>
                                                 <Input
                                                     id="outlet-phone"
@@ -866,7 +867,7 @@ export default function OnboardingSetup({
 
                                             <div className="grid gap-2">
                                                 <Label htmlFor="outlet-address">
-                                                    Outlet address
+                                                    Alamat outlet
                                                 </Label>
                                                 <Textarea
                                                     id="outlet-address"
@@ -889,7 +890,7 @@ export default function OnboardingSetup({
                                             <div className="grid gap-4 sm:grid-cols-3">
                                                 <div className="grid gap-2">
                                                     <Label htmlFor="outlet-city">
-                                                        City
+                                                        Kota
                                                     </Label>
                                                     <Input
                                                         id="outlet-city"
@@ -905,7 +906,7 @@ export default function OnboardingSetup({
                                                 </div>
                                                 <div className="grid gap-2">
                                                     <Label htmlFor="outlet-state">
-                                                        State / Province
+                                                        Provinsi
                                                     </Label>
                                                     <Input
                                                         id="outlet-state"
@@ -923,7 +924,7 @@ export default function OnboardingSetup({
                                                 </div>
                                                 <div className="grid gap-2">
                                                     <Label htmlFor="outlet-postal">
-                                                        Postal code
+                                                        Kode pos
                                                     </Label>
                                                     <Input
                                                         id="outlet-postal"
@@ -956,11 +957,11 @@ export default function OnboardingSetup({
                                         disabled={processing}
                                     >
                                         <ArrowLeft className="size-4" />
-                                        Back
+                                        Kembali
                                     </Button>
                                 ) : (
                                     <span className="text-xs text-muted-foreground tabular-nums">
-                                        Step {step} of 3
+                                        Langkah {step} dari 3
                                     </span>
                                 )}
                             </div>
@@ -971,7 +972,7 @@ export default function OnboardingSetup({
                                     onClick={handleNext}
                                     data-test="onboarding-next-button"
                                 >
-                                    Continue
+                                    Lanjutkan
                                     <ArrowRight className="size-4" />
                                 </Button>
                             ) : (
@@ -982,8 +983,8 @@ export default function OnboardingSetup({
                                 >
                                     {processing && <Spinner />}
                                     {isOnboarding
-                                        ? 'Launch workspace'
-                                        : 'Create business'}
+                                        ? 'Mulai ruang kerja'
+                                        : 'Buat bisnis'}
                                 </Button>
                             )}
                         </div>

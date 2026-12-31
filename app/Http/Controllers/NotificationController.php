@@ -59,7 +59,7 @@ class NotificationController extends Controller
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => 'All notifications marked as read.',
+            'message' => 'Semua notifikasi ditandai sudah dibaca.',
         ]);
 
         return back();

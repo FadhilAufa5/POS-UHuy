@@ -15,12 +15,14 @@ use App\Models\BusinessMembership;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\Outlet;
+use App\Models\Plan;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Sale;
 use App\Models\User;
 use App\Notifications\BusinessActivityNotification;
 use App\Services\InventoryService;
+use App\Services\SubscriptionService;
 use App\Support\TenantContext;
 use Illuminate\Database\Seeder;
 
@@ -31,6 +33,60 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        Plan::firstOrCreate(
+            ['code' => 'starter'],
+            [
+                'name' => 'Starter',
+                'description' => 'Essential POS, catalog, and inventory management for growing stores.',
+                'price_monthly' => '99000.00',
+                'currency' => 'IDR',
+                'max_outlets' => 3,
+                'max_members' => 10,
+                'max_products' => 200,
+                'features' => ['pos', 'inventory', 'opname', 'audit_logs', 'multi_outlet'],
+                'trial_days' => 14,
+                'is_active' => true,
+                'is_default' => true,
+                'sort_order' => 1,
+            ],
+        );
+
+        Plan::firstOrCreate(
+            ['code' => 'growth'],
+            [
+                'name' => 'Growth',
+                'description' => 'Higher limits for multi-branch retail and general commerce teams.',
+                'price_monthly' => '249000.00',
+                'currency' => 'IDR',
+                'max_outlets' => 10,
+                'max_members' => 50,
+                'max_products' => 2000,
+                'features' => ['pos', 'inventory', 'opname', 'audit_logs', 'multi_outlet', 'reports'],
+                'trial_days' => 14,
+                'is_active' => true,
+                'is_default' => false,
+                'sort_order' => 2,
+            ],
+        );
+
+        Plan::firstOrCreate(
+            ['code' => 'scale'],
+            [
+                'name' => 'Scale',
+                'description' => 'Unlimited outlets, members, and SKUs ready for enterprise operations.',
+                'price_monthly' => '599000.00',
+                'currency' => 'IDR',
+                'max_outlets' => null,
+                'max_members' => null,
+                'max_products' => null,
+                'features' => ['*'],
+                'trial_days' => 14,
+                'is_active' => true,
+                'is_default' => false,
+                'sort_order' => 3,
+            ],
+        );
+
         $owner = User::firstOrCreate(
             ['email' => 'super@admin.com'],
             [
@@ -197,16 +253,15 @@ class DatabaseSeeder extends Seeder
         $tenant = app(TenantContext::class);
         $inventory = app(InventoryService::class);
         $createSale = app(CreateSaleAction::class);
+        $subscriptions = app(SubscriptionService::class);
 
-        $tenant->runForBusiness($retailBusiness, function () use (
-            $retailBusiness,
-            $mainOutlet,
-            $kemangOutlet,
-            $owner,
-            $cashier,
-            $inventory,
-            $createSale,
-        ): void {
+        $subscriptions->provisionDefaultTrial($retailBusiness);
+        $subscriptions->provisionDefaultTrial($generalBusiness);
+
+        $subscriptions->provisionDefaultTrial($retailBusiness);
+        $subscriptions->provisionDefaultTrial($generalBusiness);
+
+        $tenant->runForBusiness($retailBusiness, function () use ($retailBusiness, $mainOutlet, $kemangOutlet, $owner, $cashier, $inventory, $createSale): void {
             if (Product::query()->exists()) {
                 return;
             }
@@ -320,7 +375,7 @@ class DatabaseSeeder extends Seeder
                 'is_active' => true,
             ]);
 
-            if (! Sale::query()->exists()) {
+            if (!Sale::query()->exists()) {
                 $createSale->handle($retailBusiness, $cashier, [
                     'outlet_id' => $mainOutlet->id,
                     'customer_id' => $customer->id,

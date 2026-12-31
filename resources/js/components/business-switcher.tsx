@@ -65,10 +65,10 @@ export function BusinessSwitcher() {
                             </div>
                             <div className="grid flex-1 text-left text-sm leading-tight">
                                 <span className="truncate font-medium">
-                                    Create business
+                                    Buat bisnis
                                 </span>
                                 <span className="truncate text-xs text-muted-foreground">
-                                    Complete setup
+                                    Lengkapi penyiapan
                                 </span>
                             </div>
                         </Link>
@@ -116,7 +116,7 @@ export function BusinessSwitcher() {
                         sideOffset={6}
                     >
                         <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">
-                            Your businesses
+                            Bisnis Anda
                         </DropdownMenuLabel>
                         {businesses.map((business) => {
                             const isActive = business.id === activeBusiness.id;
@@ -160,13 +160,13 @@ export function BusinessSwitcher() {
                                 <div className="flex size-6 items-center justify-center rounded-md border border-dashed border-border">
                                     <Plus className="size-3.5" />
                                 </div>
-                                <span>Add new business</span>
+                                <span>Tambah bisnis baru</span>
                             </Link>
                         </DropdownMenuItem>
                         {businesses.length === 0 && (
                             <div className="flex items-center gap-2 px-2 py-2 text-xs text-muted-foreground">
                                 <Building2 className="size-3.5" />
-                                No businesses available
+                                Belum ada bisnis tersedia
                             </div>
                         )}
                     </DropdownMenuContent>

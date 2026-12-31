@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BillingController;
 use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
@@ -31,6 +32,7 @@ Route::middleware(['auth', 'verified', 'onboarded'])->group(function () {
     Route::get('settings/business', [BusinessController::class, 'edit'])->name('business.edit');
     Route::patch('settings/business', [BusinessController::class, 'update'])->name('business.update');
     Route::delete('settings/business', [BusinessController::class, 'destroy'])->name('business.destroy');
+    Route::get('settings/billing', [BillingController::class, 'show'])->name('billing.show');
 });
 
 Route::get('.well-known/passkey-endpoints', function () {

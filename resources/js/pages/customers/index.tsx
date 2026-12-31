@@ -168,16 +168,16 @@ export default function CustomersIndex({
 
     return (
         <>
-            <Head title="Customers" />
+            <Head title="Pelanggan" />
             <div className="flex flex-1 flex-col gap-6 px-4 py-6 md:px-6">
                 <PageHeader
-                    title="Customers"
-                    description={`Maintain customer profiles for faster checkout in ${businessName}.`}
+                    title="Pelanggan"
+                    description={`Kelola data pelanggan untuk mempercepat transaksi di ${businessName}.`}
                     actions={
                         canManage ? (
                             <Button size="sm" onClick={openCreate}>
                                 <Plus className="size-4" />
-                                Add customer
+                                Tambah pelanggan
                             </Button>
                         ) : undefined
                     }
@@ -197,12 +197,12 @@ export default function CustomersIndex({
                             onChange={(event) =>
                                 setSearchValue(event.target.value)
                             }
-                            placeholder="Search name, phone, email..."
+                            placeholder="Cari nama, telepon, email..."
                             className="h-9 pl-8 text-sm"
                         />
                     </div>
                     <Button type="submit" variant="outline" size="sm">
-                        Search
+                        Cari
                     </Button>
                 </form>
 
@@ -214,16 +214,16 @@ export default function CustomersIndex({
                             icon={UserRound}
                             title={
                                 filters.search
-                                    ? 'No matching customers'
-                                    : 'No customers yet'
+                                    ? 'Pelanggan tidak ditemukan'
+                                    : 'Belum ada pelanggan'
                             }
-                            description="Save regular buyers here or create them on the fly during POS checkout."
+                            description="Simpan pelanggan tetap di sini atau tambahkan langsung saat transaksi di Kasir (POS)."
                             className="rounded-none border-0"
                             action={
                                 canManage ? (
                                     <Button size="sm" onClick={openCreate}>
                                         <Plus className="size-4" />
-                                        Add customer
+                                        Tambah pelanggan
                                     </Button>
                                 ) : undefined
                             }
@@ -233,18 +233,18 @@ export default function CustomersIndex({
                             <Table>
                                 <TableHeader>
                                     <TableRow className="hover:bg-transparent">
-                                        <TableHead>Customer</TableHead>
+                                        <TableHead>Pelanggan</TableHead>
                                         <TableHead className="hidden sm:table-cell">
-                                            Phone
+                                            Telepon
                                         </TableHead>
                                         <TableHead className="hidden md:table-cell">
-                                            Sales
+                                            Transaksi
                                         </TableHead>
                                         <TableHead>Status</TableHead>
                                         {canManage && (
                                             <TableHead className="w-12 text-right">
                                                 <span className="sr-only">
-                                                    Actions
+                                                    Aksi
                                                 </span>
                                             </TableHead>
                                         )}
@@ -295,7 +295,7 @@ export default function CustomersIndex({
                                                                 }
                                                             >
                                                                 <Pencil className="size-3.5" />
-                                                                Edit customer
+                                                                Ubah pelanggan
                                                             </DropdownMenuItem>
                                                             <DropdownMenuSeparator />
                                                             <DropdownMenuItem
@@ -307,7 +307,7 @@ export default function CustomersIndex({
                                                                 }
                                                             >
                                                                 <Trash2 className="size-3.5" />
-                                                                Delete
+                                                                Hapus
                                                             </DropdownMenuItem>
                                                         </DropdownMenuContent>
                                                     </DropdownMenu>
@@ -327,16 +327,16 @@ export default function CustomersIndex({
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle>
-                            {editing ? 'Edit customer' : 'Add customer'}
+                            {editing ? 'Ubah pelanggan' : 'Tambah pelanggan'}
                         </DialogTitle>
                         <DialogDescription>
-                            Attach customers to POS transactions for history and
-                            receipts.
+                            Hubungkan pelanggan ke transaksi kasir untuk riwayat
+                            dan struk.
                         </DialogDescription>
                     </DialogHeader>
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div className="grid gap-2">
-                            <Label htmlFor="cust-name">Full name</Label>
+                            <Label htmlFor="cust-name">Nama lengkap</Label>
                             <Input
                                 id="cust-name"
                                 value={form.data.name}
@@ -349,7 +349,7 @@ export default function CustomersIndex({
                         </div>
                         <div className="grid gap-3 sm:grid-cols-2">
                             <div className="grid gap-2">
-                                <Label htmlFor="cust-phone">Phone</Label>
+                                <Label htmlFor="cust-phone">Telepon</Label>
                                 <Input
                                     id="cust-phone"
                                     value={form.data.phone}
@@ -378,7 +378,7 @@ export default function CustomersIndex({
                             </div>
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="cust-address">Address</Label>
+                            <Label htmlFor="cust-address">Alamat</Label>
                             <Textarea
                                 id="cust-address"
                                 value={form.data.address}
@@ -400,7 +400,7 @@ export default function CustomersIndex({
                                 htmlFor="cust-active"
                                 className="cursor-pointer font-normal"
                             >
-                                Active customer
+                                Pelanggan aktif
                             </Label>
                         </div>
                         <DialogFooter>
@@ -409,11 +409,13 @@ export default function CustomersIndex({
                                 variant="outline"
                                 onClick={() => setDialogOpen(false)}
                             >
-                                Cancel
+                                Batal
                             </Button>
                             <Button type="submit" disabled={form.processing}>
                                 {form.processing && <Spinner />}
-                                {editing ? 'Save changes' : 'Add customer'}
+                                {editing
+                                    ? 'Simpan perubahan'
+                                    : 'Tambah pelanggan'}
                             </Button>
                         </DialogFooter>
                     </form>
@@ -427,13 +429,13 @@ export default function CustomersIndex({
                         setDeleteTarget(null);
                     }
                 }}
-                title="Delete customer"
+                title="Hapus pelanggan"
                 description={
                     deleteTarget
-                        ? `Remove "${deleteTarget.name}"? Past receipts keep the customer name snapshot.`
+                        ? `Hapus "${deleteTarget.name}"? Struk transaksi sebelumnya tetap menyimpan nama pelanggan.`
                         : ''
                 }
-                confirmLabel="Delete customer"
+                confirmLabel="Hapus pelanggan"
                 variant="destructive"
                 processing={deleting}
                 onConfirm={handleDelete}
@@ -445,6 +447,6 @@ export default function CustomersIndex({
 CustomersIndex.layout = {
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
-        { title: 'Customers', href: customersIndex.url() },
+        { title: 'Pelanggan', href: customersIndex.url() },
     ],
 };

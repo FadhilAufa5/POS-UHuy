@@ -120,7 +120,7 @@ export default function InventoryIndex({
         quantity: '1',
         unit_cost: '',
         reference_code: '',
-        reason: 'Stock received',
+        reason: 'Stok masuk diterima',
         notes: '',
     });
 
@@ -170,7 +170,7 @@ export default function InventoryIndex({
             quantity: '10',
             unit_cost: String(item.cost_price),
             reference_code: '',
-            reason: 'Supplier restock',
+            reason: 'Restok dari pemasok',
             notes: '',
         });
     };
@@ -224,38 +224,38 @@ export default function InventoryIndex({
     };
 
     const filterTabs = [
-        { value: 'all', label: 'All items', count: summary.totalSkus },
+        { value: 'all', label: 'Semua barang', count: summary.totalSkus },
         {
             value: 'low_stock',
-            label: 'Low stock',
+            label: 'Stok menipis',
             count: summary.lowStockCount,
         },
         {
             value: 'out_of_stock',
-            label: 'Out of stock',
+            label: 'Stok habis',
             count: summary.outOfStockCount,
         },
     ];
 
     return (
         <>
-            <Head title="Inventory" />
+            <Head title="Inventori" />
             <div className="flex flex-1 flex-col gap-6 px-4 py-6 md:px-6">
                 <PageHeader
-                    title="Inventory"
-                    description="Outlet stock balances, low-stock thresholds, and auditable stock movements."
+                    title="Inventori"
+                    description="Saldo stok per outlet, batas stok minimum, dan riwayat pergerakan stok yang dapat diaudit."
                     actions={
                         <>
                             <Button variant="outline" size="sm" asChild>
                                 <Link href={movementsIndex.url()}>
                                     <History className="size-3.5" />
-                                    Movement log
+                                    Riwayat stok
                                 </Link>
                             </Button>
                             <Button variant="outline" size="sm" asChild>
                                 <Link href={opnamesIndex.url()}>
                                     <ClipboardCheck className="size-3.5" />
-                                    Stock opname
+                                    Stok opname
                                 </Link>
                             </Button>
                             {canManage && activeOutletId && (
@@ -267,7 +267,7 @@ export default function InventoryIndex({
                                             },
                                         })}
                                     >
-                                        Start opname
+                                        Mulai opname
                                     </Link>
                                 </Button>
                             )}
@@ -278,7 +278,7 @@ export default function InventoryIndex({
                 <section className="grid grid-cols-2 divide-y divide-border rounded-lg border border-border bg-card lg:grid-cols-4 lg:divide-x lg:divide-y-0">
                     <div className="space-y-1 p-4">
                         <p className="text-xs text-muted-foreground">
-                            Tracked SKUs
+                            SKU terlacak
                         </p>
                         <p className="text-2xl font-semibold tabular-nums">
                             {summary.totalSkus}
@@ -286,7 +286,7 @@ export default function InventoryIndex({
                     </div>
                     <div className="space-y-1 border-l border-border p-4 lg:border-l-0">
                         <p className="text-xs text-muted-foreground">
-                            Total units
+                            Total unit
                         </p>
                         <p className="text-2xl font-semibold tabular-nums">
                             {summary.totalUnits}
@@ -294,7 +294,7 @@ export default function InventoryIndex({
                     </div>
                     <div className="space-y-1 p-4">
                         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                            Low stock alerts
+                            Peringatan stok menipis
                             {summary.lowStockCount > 0 && (
                                 <AlertTriangle className="size-3.5 text-amber-600 dark:text-amber-400" />
                             )}
@@ -305,7 +305,7 @@ export default function InventoryIndex({
                     </div>
                     <div className="space-y-1 border-l border-border p-4 lg:border-l-0">
                         <p className="text-xs text-muted-foreground">
-                            Out of stock
+                            Stok habis
                         </p>
                         <p className="text-2xl font-semibold tabular-nums">
                             {summary.outOfStockCount}
@@ -325,7 +325,7 @@ export default function InventoryIndex({
                                 }
                             >
                                 <SelectTrigger className="h-9 w-52 bg-card">
-                                    <SelectValue placeholder="Select outlet" />
+                                    <SelectValue placeholder="Pilih outlet" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {outlets.map((outlet) => (
@@ -378,12 +378,12 @@ export default function InventoryIndex({
                                 onChange={(event) =>
                                     setSearchValue(event.target.value)
                                 }
-                                placeholder="Search product or SKU..."
+                                placeholder="Cari produk atau SKU..."
                                 className="h-9 pl-8 text-sm"
                             />
                         </div>
                         <Button type="submit" variant="outline" size="sm">
-                            Search
+                            Cari
                         </Button>
                     </form>
                 </div>
@@ -392,20 +392,20 @@ export default function InventoryIndex({
                     {items.length === 0 ? (
                         <EmptyState
                             icon={Warehouse}
-                            title="No matching inventory items"
-                            description="Add tracked products or switch your outlet/filter criteria."
+                            title="Barang inventori tidak ditemukan"
+                            description="Tambahkan produk terlacak atau ubah outlet/filter Anda."
                             className="rounded-none border-0"
                         />
                     ) : (
                         <Table>
                             <TableHeader>
                                 <TableRow className="hover:bg-transparent">
-                                    <TableHead>Product / Variant</TableHead>
+                                    <TableHead>Produk / Varian</TableHead>
                                     <TableHead className="hidden sm:table-cell">
                                         SKU
                                     </TableHead>
                                     <TableHead className="text-right">
-                                        On hand
+                                        Tersedia
                                     </TableHead>
                                     <TableHead className="hidden text-right md:table-cell">
                                         Minimum
@@ -413,7 +413,7 @@ export default function InventoryIndex({
                                     <TableHead>Status</TableHead>
                                     {canManage && (
                                         <TableHead className="text-right">
-                                            Actions
+                                            Aksi
                                         </TableHead>
                                     )}
                                 </TableRow>
@@ -432,8 +432,8 @@ export default function InventoryIndex({
                                             </p>
                                             <p className="text-xs text-muted-foreground">
                                                 {item.category_name ||
-                                                    'Uncategorized'}{' '}
-                                                · {item.unit} · Cost{' '}
+                                                    'Tanpa kategori'}{' '}
+                                                · {item.unit} · Modal{' '}
                                                 {formatCurrency(
                                                     item.cost_price,
                                                     currency,
@@ -467,21 +467,21 @@ export default function InventoryIndex({
                                                     variant="destructive"
                                                     className="rounded-full px-2.5 py-0.5 text-[11px]"
                                                 >
-                                                    Out of stock
+                                                    Stok habis
                                                 </Badge>
                                             ) : item.is_low_stock ? (
                                                 <Badge
                                                     variant="outline"
                                                     className="rounded-full border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] text-amber-800 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300"
                                                 >
-                                                    Low stock
+                                                    Stok menipis
                                                 </Badge>
                                             ) : (
                                                 <Badge
                                                     variant="outline"
                                                     className="rounded-full border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300"
                                                 >
-                                                    In stock
+                                                    Tersedia
                                                 </Badge>
                                             )}
                                         </TableCell>
@@ -498,7 +498,7 @@ export default function InventoryIndex({
                                                     >
                                                         <ArrowDownToLine className="size-3.5" />
                                                         <span className="hidden sm:inline">
-                                                            Stock in
+                                                            Stok masuk
                                                         </span>
                                                     </Button>
                                                     <Button
@@ -511,7 +511,7 @@ export default function InventoryIndex({
                                                     >
                                                         <SlidersHorizontal className="size-3.5" />
                                                         <span className="hidden sm:inline">
-                                                            Adjust
+                                                            Sesuaikan
                                                         </span>
                                                     </Button>
                                                 </div>
@@ -535,17 +535,17 @@ export default function InventoryIndex({
             >
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
-                        <DialogTitle>Stock in</DialogTitle>
+                        <DialogTitle>Stok masuk</DialogTitle>
                         <DialogDescription>
                             {stockInTarget
-                                ? `Add incoming stock for ${stockInTarget.product_name}${stockInTarget.variant_name ? ` (${stockInTarget.variant_name})` : ''}. Current balance: ${stockInTarget.quantity}.`
+                                ? `Tambahkan stok masuk untuk ${stockInTarget.product_name}${stockInTarget.variant_name ? ` (${stockInTarget.variant_name})` : ''}. Saldo saat ini: ${stockInTarget.quantity}.`
                                 : ''}
                         </DialogDescription>
                     </DialogHeader>
                     <form onSubmit={submitStockIn} className="space-y-4">
                         <div className="grid gap-3 sm:grid-cols-2">
                             <div className="grid gap-2">
-                                <Label htmlFor="in-qty">Quantity</Label>
+                                <Label htmlFor="in-qty">Jumlah</Label>
                                 <Input
                                     id="in-qty"
                                     type="number"
@@ -565,7 +565,9 @@ export default function InventoryIndex({
                                 />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="in-cost">Unit cost</Label>
+                                <Label htmlFor="in-cost">
+                                    Harga modal/unit
+                                </Label>
                                 <Input
                                     id="in-cost"
                                     type="number"
@@ -584,9 +586,9 @@ export default function InventoryIndex({
                         </div>
                         <div className="grid gap-2">
                             <Label htmlFor="in-ref">
-                                Reference code{' '}
+                                Kode referensi{' '}
                                 <span className="text-muted-foreground">
-                                    (optional, e.g. PO-102)
+                                    (opsional, cth. PO-102)
                                 </span>
                             </Label>
                             <Input
@@ -601,7 +603,7 @@ export default function InventoryIndex({
                             />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="in-reason">Reason</Label>
+                            <Label htmlFor="in-reason">Alasan</Label>
                             <Input
                                 id="in-reason"
                                 value={stockInForm.data.reason}
@@ -614,7 +616,7 @@ export default function InventoryIndex({
                             />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="in-notes">Notes (optional)</Label>
+                            <Label htmlFor="in-notes">Catatan (opsional)</Label>
                             <Textarea
                                 id="in-notes"
                                 value={stockInForm.data.notes}
@@ -633,14 +635,14 @@ export default function InventoryIndex({
                                 variant="outline"
                                 onClick={() => setStockInTarget(null)}
                             >
-                                Cancel
+                                Batal
                             </Button>
                             <Button
                                 type="submit"
                                 disabled={stockInForm.processing}
                             >
                                 {stockInForm.processing && <Spinner />}
-                                Record stock in
+                                Catat stok masuk
                             </Button>
                         </DialogFooter>
                     </form>
@@ -657,17 +659,17 @@ export default function InventoryIndex({
             >
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
-                        <DialogTitle>Stock adjustment</DialogTitle>
+                        <DialogTitle>Penyesuaian stok</DialogTitle>
                         <DialogDescription>
                             {adjustTarget
-                                ? `Use positive or negative delta for ${adjustTarget.product_name}${adjustTarget.variant_name ? ` (${adjustTarget.variant_name})` : ''}. Current balance: ${adjustTarget.quantity}.`
+                                ? `Gunakan selisih positif atau negatif untuk ${adjustTarget.product_name}${adjustTarget.variant_name ? ` (${adjustTarget.variant_name})` : ''}. Saldo saat ini: ${adjustTarget.quantity}.`
                                 : ''}
                         </DialogDescription>
                     </DialogHeader>
                     <form onSubmit={submitAdjust} className="space-y-4">
                         <div className="grid gap-2">
                             <Label htmlFor="adj-delta">
-                                Quantity change (e.g. -2 or 5)
+                                Perubahan jumlah (cth. -2 atau 5)
                             </Label>
                             <Input
                                 id="adj-delta"
@@ -688,7 +690,7 @@ export default function InventoryIndex({
                             />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="adj-reason">Reason</Label>
+                            <Label htmlFor="adj-reason">Alasan</Label>
                             <Input
                                 id="adj-reason"
                                 value={adjustForm.data.reason}
@@ -698,13 +700,15 @@ export default function InventoryIndex({
                                         event.target.value,
                                     )
                                 }
-                                placeholder="Damaged, expired, miscount..."
+                                placeholder="Rusak, kedaluwarsa, salah hitung..."
                                 required
                             />
                             <InputError message={adjustForm.errors.reason} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="adj-notes">Notes (optional)</Label>
+                            <Label htmlFor="adj-notes">
+                                Catatan (opsional)
+                            </Label>
                             <Textarea
                                 id="adj-notes"
                                 value={adjustForm.data.notes}
@@ -723,14 +727,14 @@ export default function InventoryIndex({
                                 variant="outline"
                                 onClick={() => setAdjustTarget(null)}
                             >
-                                Cancel
+                                Batal
                             </Button>
                             <Button
                                 type="submit"
                                 disabled={adjustForm.processing}
                             >
                                 {adjustForm.processing && <Spinner />}
-                                Apply adjustment
+                                Terapkan penyesuaian
                             </Button>
                         </DialogFooter>
                     </form>
@@ -747,16 +751,16 @@ export default function InventoryIndex({
             >
                 <DialogContent className="sm:max-w-sm">
                     <DialogHeader>
-                        <DialogTitle>Minimum stock threshold</DialogTitle>
+                        <DialogTitle>Batas stok minimum</DialogTitle>
                         <DialogDescription>
                             {minStockTarget
-                                ? `Alert owners & managers when ${minStockTarget.product_name} falls to or below this level.`
+                                ? `Beri peringatan kepada pemilik & manajer saat stok ${minStockTarget.product_name} mencapai atau di bawah batas ini.`
                                 : ''}
                         </DialogDescription>
                     </DialogHeader>
                     <form onSubmit={submitMinStock} className="space-y-4">
                         <div className="grid gap-2">
-                            <Label htmlFor="min-stock-val">Minimum units</Label>
+                            <Label htmlFor="min-stock-val">Unit minimum</Label>
                             <Input
                                 id="min-stock-val"
                                 type="number"
@@ -778,14 +782,14 @@ export default function InventoryIndex({
                                 variant="outline"
                                 onClick={() => setMinStockTarget(null)}
                             >
-                                Cancel
+                                Batal
                             </Button>
                             <Button
                                 type="submit"
                                 disabled={minStockForm.processing}
                             >
                                 {minStockForm.processing && <Spinner />}
-                                Save
+                                Simpan
                             </Button>
                         </DialogFooter>
                     </form>
@@ -798,6 +802,6 @@ export default function InventoryIndex({
 InventoryIndex.layout = {
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
-        { title: 'Inventory', href: inventoryIndex.url() },
+        { title: 'Inventori', href: inventoryIndex.url() },
     ],
 };

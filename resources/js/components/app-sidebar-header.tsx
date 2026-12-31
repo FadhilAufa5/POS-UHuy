@@ -56,7 +56,7 @@ export function AppSidebarHeader({
                                 variant="ghost"
                                 size="icon"
                                 className="size-9 rounded-full"
-                                aria-label="User menu"
+                                aria-label="Menu pengguna"
                                 data-test="topbar-user-menu-trigger"
                             >
                                 <Avatar className="size-7 overflow-hidden rounded-full border border-border">

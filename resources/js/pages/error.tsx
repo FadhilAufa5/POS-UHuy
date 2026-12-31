@@ -6,36 +6,36 @@ import { dashboard, home } from '@/routes';
 
 const errorCopy: Record<number, { title: string; description: string }> = {
     403: {
-        title: 'Access denied',
+        title: 'Akses ditolak',
         description:
-            'You do not have permission to view this resource in the active business workspace.',
+            'Anda tidak memiliki izin untuk melihat halaman ini pada ruang kerja bisnis aktif.',
     },
     404: {
-        title: 'Page not found',
+        title: 'Halaman tidak ditemukan',
         description:
-            'The page or record you requested could not be found in this workspace.',
+            'Halaman atau data yang Anda cari tidak ditemukan di ruang kerja ini.',
     },
     419: {
-        title: 'Session expired',
+        title: 'Sesi berakhir',
         description:
-            'Your session has timed out. Refresh the page and try again.',
+            'Sesi Anda telah kedaluwarsa. Muat ulang halaman lalu coba kembali.',
     },
     500: {
-        title: 'Something went wrong',
+        title: 'Terjadi kesalahan',
         description:
-            'An unexpected server error occurred. Please try again in a moment.',
+            'Terjadi kesalahan tak terduga pada server. Silakan coba lagi beberapa saat lagi.',
     },
     503: {
-        title: 'Service unavailable',
+        title: 'Layanan tidak tersedia',
         description:
-            'UHuy POS is temporarily undergoing maintenance. Please check back shortly.',
+            'UHuy POS sedang menjalani pemeliharaan sementara. Silakan kembali sebentar lagi.',
     },
 };
 
 export default function ErrorPage({ status }: { status: number }) {
     const copy = errorCopy[status] ?? {
-        title: 'Unexpected error',
-        description: 'We could not complete your request right now.',
+        title: 'Kesalahan tak terduga',
+        description: 'Permintaan Anda belum dapat diproses saat ini.',
     };
 
     return (
@@ -49,7 +49,7 @@ export default function ErrorPage({ status }: { status: number }) {
                     <div className="space-y-2">
                         <p className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-xs font-medium text-muted-foreground tabular-nums">
                             <ShieldAlert className="size-3.5" />
-                            Error {status}
+                            Kesalahan {status}
                         </p>
                         <h1 className="text-xl font-semibold tracking-tight text-foreground">
                             {copy.title}
@@ -62,11 +62,11 @@ export default function ErrorPage({ status }: { status: number }) {
                         <Button variant="outline" size="sm" asChild>
                             <Link href={home()}>
                                 <ArrowLeft className="size-3.5" />
-                                Home
+                                Beranda
                             </Link>
                         </Button>
                         <Button size="sm" asChild>
-                            <Link href={dashboard()}>Go to dashboard</Link>
+                            <Link href={dashboard()}>Ke dashboard</Link>
                         </Button>
                     </div>
                 </div>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Pos\StoreCustomerRequest;
 use App\Http\Requests\Pos\UpdateCustomerRequest;
 use App\Models\Customer;
+use App\Services\AuditLogger;
 use App\Support\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -55,7 +56,7 @@ class CustomerController extends Controller
         ]);
     }
 
-    public function store(StoreCustomerRequest $request): RedirectResponse
+    public function store(StoreCustomerRequest $request, AuditLogger $audit): RedirectResponse
     {
         $validated = $request->validated();
 
@@ -68,17 +69,25 @@ class CustomerController extends Controller
             'is_active' => array_key_exists('is_active', $validated) ? (bool) $validated['is_active'] : true,
         ]);
 
+        $audit->log(
+            action: 'customer.created',
+            description: "Menambahkan pelanggan {$customer->name}.",
+            entity: $customer,
+            newValues: $customer->only(['name', 'email', 'phone']),
+        );
+
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => "Customer {$customer->name} added.",
+            'message' => "Pelanggan {$customer->name} berhasil ditambahkan.",
         ]);
 
         return back();
     }
 
-    public function update(UpdateCustomerRequest $request, Customer $customer): RedirectResponse
+    public function update(UpdateCustomerRequest $request, Customer $customer, AuditLogger $audit): RedirectResponse
     {
         $validated = $request->validated();
+        $oldValues = $customer->only(['name', 'email', 'phone', 'is_active']);
 
         $customer->update([
             'name' => trim((string) $validated['name']),
@@ -89,24 +98,39 @@ class CustomerController extends Controller
             'is_active' => array_key_exists('is_active', $validated) ? (bool) $validated['is_active'] : $customer->is_active,
         ]);
 
+        $audit->log(
+            action: 'customer.updated',
+            description: "Memperbarui pelanggan {$customer->name}.",
+            entity: $customer,
+            oldValues: $oldValues,
+            newValues: $customer->only(['name', 'email', 'phone', 'is_active']),
+        );
+
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => "Customer {$customer->name} updated.",
+            'message' => "Pelanggan {$customer->name} berhasil diperbarui.",
         ]);
 
         return to_route('customers.index');
     }
 
-    public function destroy(Customer $customer): RedirectResponse
+    public function destroy(Customer $customer, AuditLogger $audit): RedirectResponse
     {
         Gate::authorize('delete', $customer);
 
         $name = $customer->name;
         $customer->delete();
 
+        $audit->log(
+            action: 'customer.deleted',
+            description: "Menghapus pelanggan {$name}.",
+            entity: $customer,
+            oldValues: ['name' => $name],
+        );
+
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => "Customer {$name} removed.",
+            'message' => "Pelanggan {$name} berhasil dihapus.",
         ]);
 
         return to_route('customers.index');

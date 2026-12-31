@@ -27,12 +27,22 @@ export type BusinessOption = {
     onboardingCompleted: boolean;
 };
 
+export type SubscriptionSummary = {
+    planName: string;
+    planCode: string;
+    status: string;
+    statusLabel: string;
+    grantsAccess: boolean;
+    trialEndsAt: string | null;
+};
+
 export type TenantShared = {
     business: BusinessSummary | null;
     role: BusinessRoleValue | null;
     roleLabel: string | null;
     permissions: string[];
     businesses: BusinessOption[];
+    subscription: SubscriptionSummary | null;
 };
 
 export type BusinessTypeOption = {

@@ -67,11 +67,11 @@ class CompleteOnboardingRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Please enter your business name.',
-            'business_type.in' => 'Please select an available business type for this MVP.',
-            'outlet_name.required' => 'Please enter a name for your first outlet.',
-            'outlet_code.required' => 'Please enter a short code for your first outlet.',
-            'outlet_code.regex' => 'Outlet code may only contain uppercase letters, numbers, and hyphens.',
+            'name.required' => 'Silakan masukkan nama bisnis Anda.',
+            'business_type.in' => 'Silakan pilih jenis bisnis yang tersedia saat ini.',
+            'outlet_name.required' => 'Silakan masukkan nama untuk outlet pertama Anda.',
+            'outlet_code.required' => 'Silakan masukkan kode singkat untuk outlet pertama Anda.',
+            'outlet_code.regex' => 'Kode outlet hanya boleh berisi huruf kapital, angka, dan tanda hubung.',
         ];
     }
 }

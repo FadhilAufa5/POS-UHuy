@@ -30,6 +30,7 @@ class CheckoutRequest extends FormRequest
                 'integer',
                 Rule::exists('outlets', 'id')
                     ->where('business_id', $businessId)
+                    ->where('is_active', true)
                     ->whereNull('deleted_at'),
             ],
             'customer_id' => [
@@ -56,7 +57,6 @@ class CheckoutRequest extends FormRequest
             'discount_type' => ['required', 'string', Rule::enum(DiscountType::class)],
             'discount_value' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
             'apply_tax' => ['sometimes', 'boolean'],
-            'tax_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'payment_method' => ['required', 'string', Rule::enum(PaymentMethod::class)],
             'payment_reference' => ['nullable', 'string', 'max:120'],
             'cash_received' => [
@@ -76,9 +76,9 @@ class CheckoutRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'items.required' => 'Add at least one item to the cart before checking out.',
-            'items.min' => 'Add at least one item to the cart before checking out.',
-            'cash_received.required' => 'Please enter the cash amount received from the customer.',
+            'items.required' => 'Tambahkan minimal satu barang ke keranjang sebelum checkout.',
+            'items.min' => 'Tambahkan minimal satu barang ke keranjang sebelum checkout.',
+            'cash_received.required' => 'Silakan masukkan jumlah uang tunai yang diterima dari pelanggan.',
         ];
     }
 }

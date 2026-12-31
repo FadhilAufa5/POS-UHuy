@@ -14,6 +14,7 @@ use App\Models\ProductVariant;
 use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Models\User;
+use App\Services\AuditLogger;
 use App\Services\InventoryService;
 use App\Support\MoneyMath;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +22,10 @@ use Illuminate\Validation\ValidationException;
 
 class CreateSaleAction
 {
-    public function __construct(private readonly InventoryService $inventory) {}
+    public function __construct(
+        private readonly InventoryService $inventory,
+        private readonly AuditLogger $audit,
+    ) {}
 
     /**
      * Validate items, recalculate all money values server-side in integer minor units,
@@ -35,7 +39,7 @@ class CreateSaleAction
             $outlet = Outlet::query()->active()->find((int) $payload['outlet_id']);
             if ($outlet === null) {
                 throw ValidationException::withMessages([
-                    'outlet_id' => 'Please select an active outlet for this business.',
+                    'outlet_id' => 'Silakan pilih outlet aktif untuk bisnis ini.',
                 ]);
             }
 
@@ -44,7 +48,7 @@ class CreateSaleAction
                 $customer = Customer::query()->active()->find((int) $payload['customer_id']);
                 if ($customer === null) {
                     throw ValidationException::withMessages([
-                        'customer_id' => 'The selected customer could not be found.',
+                        'customer_id' => 'Pelanggan yang dipilih tidak ditemukan.',
                     ]);
                 }
             }
@@ -62,7 +66,7 @@ class CreateSaleAction
 
                 if ($quantity <= 0) {
                     throw ValidationException::withMessages([
-                        'items' => 'Every cart item must have a quantity greater than zero.',
+                        'items' => 'Jumlah setiap barang di keranjang harus lebih dari nol.',
                     ]);
                 }
 
@@ -79,7 +83,7 @@ class CreateSaleAction
 
             if ($consolidated === []) {
                 throw ValidationException::withMessages([
-                    'items' => 'Your cart is empty. Add at least one product before checkout.',
+                    'items' => 'Keranjang masih kosong. Tambahkan minimal satu produk sebelum checkout.',
                 ]);
             }
 
@@ -99,7 +103,7 @@ class CreateSaleAction
                 $product = $products->get($entry['product_id']);
                 if ($product === null) {
                     throw ValidationException::withMessages([
-                        'items' => 'One or more products in your cart are unavailable or archived.',
+                        'items' => 'Satu atau lebih produk di keranjang tidak tersedia atau sudah diarsipkan.',
                     ]);
                 }
 
@@ -113,12 +117,12 @@ class CreateSaleAction
 
                     if ($variant === null) {
                         throw ValidationException::withMessages([
-                            'items' => "The selected variant for {$product->name} is unavailable.",
+                            'items' => "Varian yang dipilih untuk {$product->name} tidak tersedia.",
                         ]);
                     }
                 } elseif ($product->has_variants) {
                     throw ValidationException::withMessages([
-                        'items' => "Please select a variant for {$product->name}.",
+                        'items' => "Silakan pilih varian untuk {$product->name}.",
                     ]);
                 }
 
@@ -147,14 +151,14 @@ class CreateSaleAction
                 $discountAmountCents = max(0, MoneyMath::toCents($discountValueInput));
                 if ($discountAmountCents > $subtotalCents) {
                     throw ValidationException::withMessages([
-                        'discount_value' => 'Discount cannot exceed the subtotal.',
+                        'discount_value' => 'Diskon tidak boleh melebihi subtotal.',
                     ]);
                 }
                 $storedDiscountValue = MoneyMath::fromCents($discountAmountCents);
             } elseif ($discountType === DiscountType::Percent) {
                 if ($discountValueInput < 0 || $discountValueInput > 100) {
                     throw ValidationException::withMessages([
-                        'discount_value' => 'Discount percentage must be between 0 and 100.',
+                        'discount_value' => 'Persentase diskon harus berada antara 0 dan 100.',
                     ]);
                 }
                 $discountAmountCents = MoneyMath::percentOfCents($subtotalCents, $discountValueInput);
@@ -164,17 +168,7 @@ class CreateSaleAction
             $taxableCents = max(0, $subtotalCents - $discountAmountCents);
 
             $applyTax = (bool) ($payload['apply_tax'] ?? ((float) $business->tax_rate > 0));
-            $taxRateValue = $applyTax
-                ? (array_key_exists('tax_rate', $payload) && $payload['tax_rate'] !== null && $payload['tax_rate'] !== ''
-                    ? (float) $payload['tax_rate']
-                    : (float) $business->tax_rate)
-                : 0.0;
-
-            if ($taxRateValue < 0 || $taxRateValue > 100) {
-                throw ValidationException::withMessages([
-                    'tax_rate' => 'Tax rate must be between 0 and 100.',
-                ]);
-            }
+            $taxRateValue = $applyTax ? max(0.0, (float) $business->tax_rate) : 0.0;
 
             $taxAmountCents = $applyTax && $taxRateValue > 0
                 ? MoneyMath::percentOfCents($taxableCents, $taxRateValue)
@@ -190,7 +184,7 @@ class CreateSaleAction
                 $cashReceivedCents = MoneyMath::toCents($payload['cash_received'] ?? 0);
                 if ($cashReceivedCents < $grandTotalCents) {
                     throw ValidationException::withMessages([
-                        'cash_received' => 'Cash received must be at least the grand total.',
+                        'cash_received' => 'Uang diterima harus sama atau lebih besar dari total akhir.',
                     ]);
                 }
                 $amountPaidCents = $cashReceivedCents;
@@ -210,7 +204,7 @@ class CreateSaleAction
                 'cashier_id' => $cashier->id,
                 'invoice_number' => $invoiceNumber,
                 'status' => 'completed',
-                'customer_name' => $customer->name ?? 'Walk-in Customer',
+                'customer_name' => $customer->name ?? 'Pelanggan Umum',
                 'subtotal' => MoneyMath::fromCents($subtotalCents),
                 'discount_type' => $discountType,
                 'discount_value' => $storedDiscountValue,
@@ -262,6 +256,25 @@ class CreateSaleAction
                     );
                 }
             }
+
+            $this->audit->log(
+                action: 'sale.completed',
+                description: "Menyelesaikan penjualan {$sale->invoice_number} ({$sale->payment_method->label()}) senilai {$sale->grand_total}.",
+                entity: $sale,
+                newValues: [
+                    'invoice_number' => $sale->invoice_number,
+                    'outlet_id' => $outlet->id,
+                    'subtotal' => $sale->subtotal,
+                    'discount_amount' => $sale->discount_amount,
+                    'tax_rate' => $sale->tax_rate,
+                    'tax_amount' => $sale->tax_amount,
+                    'grand_total' => $sale->grand_total,
+                    'payment_method' => $sale->payment_method->value,
+                    'items_count' => count($lineSnapshots),
+                ],
+                business: $business,
+                actor: $cashier,
+            );
 
             return $sale->load(['outlet', 'customer', 'cashier', 'items']);
         });

@@ -75,7 +75,7 @@ class UpdateProductRequest extends FormRequest
             ],
             'barcode' => ['nullable', 'string', 'max:64'],
             'description' => ['nullable', 'string', 'max:2000'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'dimensions:max_width=4096,max_height=4096', 'max:2048'],
             'remove_image' => ['sometimes', 'boolean'],
             'cost_price' => ['required', 'numeric', 'min:0', 'max:999999999999'],
             'selling_price' => ['required', 'numeric', 'min:0', 'max:999999999999'],
@@ -160,9 +160,9 @@ class UpdateProductRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'sku.unique' => 'This SKU is already used in your business.',
-            'image.mimes' => 'Product image must be a JPG, JPEG, PNG, or WEBP file.',
-            'image.max' => 'Product image must not exceed 2 MB.',
+            'sku.unique' => 'SKU ini sudah digunakan di bisnis Anda.',
+            'image.mimes' => 'Gambar produk harus berformat JPG, JPEG, PNG, atau WEBP.',
+            'image.max' => 'Ukuran gambar produk tidak boleh melebihi 2 MB.',
         ];
     }
 }

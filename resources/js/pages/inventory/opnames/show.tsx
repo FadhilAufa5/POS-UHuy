@@ -87,7 +87,7 @@ export default function StockOpnameShow({
             <div className="flex flex-1 flex-col gap-6 px-4 py-6 md:px-6">
                 <PageHeader
                     title={opname.code}
-                    description={`${opname.outlet_name} (${opname.outlet_code}) · Created by ${opname.creator_name}`}
+                    description={`${opname.outlet_name} (${opname.outlet_code}) · Dibuat oleh ${opname.creator_name}`}
                     meta={
                         <Badge variant="outline" className="rounded-full">
                             {opname.status_label}
@@ -98,7 +98,7 @@ export default function StockOpnameShow({
                             <Button variant="outline" size="sm" asChild>
                                 <Link href={opnamesIndex.url()}>
                                     <ArrowLeft className="size-3.5" />
-                                    Back
+                                    Kembali
                                 </Link>
                             </Button>
                             {canManage && opname.status === 'draft' && (
@@ -111,7 +111,7 @@ export default function StockOpnameShow({
                                         }
                                     >
                                         <XCircle className="size-3.5" />
-                                        Cancel draft
+                                        Batalkan draf
                                     </Button>
                                     <Button
                                         size="sm"
@@ -120,7 +120,7 @@ export default function StockOpnameShow({
                                         }
                                     >
                                         <CheckCircle2 className="size-3.5" />
-                                        Complete &amp; apply
+                                        Selesaikan &amp; terapkan
                                     </Button>
                                 </>
                             )}
@@ -138,18 +138,18 @@ export default function StockOpnameShow({
                     <Table>
                         <TableHeader>
                             <TableRow className="hover:bg-transparent">
-                                <TableHead>Product / Variant</TableHead>
+                                <TableHead>Produk / Varian</TableHead>
                                 <TableHead className="hidden sm:table-cell">
                                     SKU
                                 </TableHead>
                                 <TableHead className="text-right">
-                                    System qty
+                                    Stok sistem
                                 </TableHead>
                                 <TableHead className="text-right">
-                                    Counted qty
+                                    Hasil hitung
                                 </TableHead>
                                 <TableHead className="text-right">
-                                    Variance
+                                    Selisih
                                 </TableHead>
                             </TableRow>
                         </TableHeader>
@@ -205,18 +205,18 @@ export default function StockOpnameShow({
                 }}
                 title={
                     confirmAction === 'complete'
-                        ? 'Complete stock opname?'
-                        : 'Cancel draft opname?'
+                        ? 'Selesaikan stok opname?'
+                        : 'Batalkan draf opname?'
                 }
                 description={
                     confirmAction === 'complete'
-                        ? 'Current outlet stock will be updated to match the counted quantities, with an auditable Stock Opname movement recorded for every variance.'
-                        : 'No stock quantities or movement records will be modified.'
+                        ? 'Stok outlet saat ini akan diperbarui sesuai hasil hitung fisik, dengan catatan pergerakan Stok Opname untuk setiap selisih.'
+                        : 'Tidak ada jumlah stok atau catatan pergerakan yang akan diubah.'
                 }
                 confirmLabel={
                     confirmAction === 'complete'
-                        ? 'Complete & apply'
-                        : 'Cancel draft'
+                        ? 'Selesaikan & terapkan'
+                        : 'Batalkan draf'
                 }
                 variant={confirmAction === 'cancel' ? 'destructive' : 'default'}
                 processing={processing}
@@ -229,8 +229,8 @@ export default function StockOpnameShow({
 StockOpnameShow.layout = {
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
-        { title: 'Inventory', href: inventoryIndex.url() },
-        { title: 'Stock opname', href: opnamesIndex.url() },
-        { title: 'Details', href: '#' },
+        { title: 'Inventori', href: inventoryIndex.url() },
+        { title: 'Stok opname', href: opnamesIndex.url() },
+        { title: 'Detail', href: '#' },
     ],
 };

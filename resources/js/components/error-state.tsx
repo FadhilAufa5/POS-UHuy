@@ -11,10 +11,10 @@ type ErrorStateProps = {
 };
 
 export function ErrorState({
-    title = 'Something went wrong',
-    description = 'We could not load this section right now. Please try again.',
+    title = 'Terjadi kesalahan',
+    description = 'Bagian ini tidak dapat dimuat saat ini. Silakan coba lagi.',
     onRetry,
-    retryLabel = 'Try again',
+    retryLabel = 'Coba lagi',
     className,
 }: ErrorStateProps) {
     return (

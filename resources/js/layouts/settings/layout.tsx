@@ -7,6 +7,7 @@ import { useCurrentUrl } from '@/hooks/use-current-url';
 import { hasPermission } from '@/lib/permissions';
 import { cn, toUrl } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
+import { show as showBilling } from '@/routes/billing';
 import { edit as editBusiness } from '@/routes/business';
 import { edit } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
@@ -18,17 +19,17 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
 
     const sidebarNavItems: NavItem[] = [
         {
-            title: 'Profile',
+            title: 'Profil',
             href: edit(),
             icon: null,
         },
         {
-            title: 'Security',
+            title: 'Keamanan',
             href: editSecurity(),
             icon: null,
         },
         {
-            title: 'Appearance',
+            title: 'Tampilan',
             href: editAppearance(),
             icon: null,
         },
@@ -36,10 +37,20 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
 
     if (
         tenant?.business?.onboardingCompleted &&
+        hasPermission(tenant.permissions, 'billing.view')
+    ) {
+        sidebarNavItems.unshift({
+            title: 'Paket & Kuota',
+            href: showBilling(),
+            icon: null,
+        });
+    }
+    if (
+        tenant?.business?.onboardingCompleted &&
         hasPermission(tenant.permissions, 'business.view')
     ) {
         sidebarNavItems.unshift({
-            title: 'Business',
+            title: 'Bisnis',
             href: editBusiness(),
             icon: null,
         });
@@ -48,15 +59,15 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
     return (
         <div className="flex flex-1 flex-col gap-6 px-4 py-6 md:px-6">
             <PageHeader
-                title="Settings"
-                description="Manage your business profile, account details, and preferences."
+                title="Pengaturan"
+                description="Kelola profil bisnis, detail akun, dan preferensi Anda."
             />
 
             <div className="flex flex-col gap-6 lg:flex-row lg:gap-10">
                 <aside className="w-full shrink-0 lg:w-48">
                     <nav
                         className="flex flex-row gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0"
-                        aria-label="Settings"
+                        aria-label="Pengaturan"
                     >
                         {sidebarNavItems.map((item, index) => (
                             <Button

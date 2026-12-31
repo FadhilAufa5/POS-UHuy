@@ -36,7 +36,7 @@ class DeleteBusinessRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'confirmation_name.in' => 'Please type the exact business name to confirm deletion.',
+            'confirmation_name.in' => 'Silakan ketik nama bisnis yang persis sama untuk konfirmasi penghapusan.',
         ];
     }
 }
